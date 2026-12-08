@@ -1,1295 +1,1023 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-pf-mode="saas">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>PaperFlow | Multi-Tenant Online Examination &amp; Tuition Platform</title>
+    <title>PaperFlow | Online Exam &amp; Tuition Portal Platform for Sri Lankan Teachers</title>
     <meta
       name="description"
-      content="PaperFlow — Dedicated landing pages, PDF exams, timed MCQ quizzes, and student portals for Sri Lankan teachers and tuition institutes."
+      content="PaperFlow helps Sri Lankan A/L, O/L, and school teachers launch their own branded online exam portal with PDF papers, timed MCQs, CSV bulk import, and automatic rankings."
     />
-    <meta property="og:title" content="PaperFlow | Multi-Tenant Online Examination &amp; Tuition Platform" />
+    <meta property="og:title" content="PaperFlow | Online Exam &amp; Tuition Portal Platform" />
     <meta
       property="og:description"
-      content="Dedicated teacher pages, timed MCQ assessments, PDF exam workflows, and live student rankings powered by PaperFlow."
+      content="Launch a branded online exam portal with PDF question papers, timed MCQs, CSV student import, and automatic district &amp; island rankings."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Clean custom favicon -->
+    <!-- Synchronously isolate SaaS vs Teacher mode before first paint to avoid flashing SaaS copy -->
+    <script>
+      (function () {
+        var qs = new URLSearchParams(window.location.search);
+        var qSlug = (qs.get('teacher') || '').trim();
+        var pMatch = window.location.pathname.match(/^\/t\/([a-z0-9-]+)\/?$/i);
+        var isTeacher = Boolean(qSlug || (pMatch && pMatch[1]));
+        document.documentElement.setAttribute('data-pf-mode', isTeacher ? 'teacher' : 'saas');
+      })();
+    </script>
+
     <link
       id="pf-favicon"
       rel="icon"
       type="image/svg+xml"
-      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231F3D2B'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Noto Sans Sinhala,Arial,sans-serif' font-weight='800' font-size='28' fill='%23C9953A'%3EP%3C/text%3E%3C/svg%3E"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231F3D2B'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Plus Jakarta Sans,Arial,sans-serif' font-weight='800' font-size='28' fill='%23C9953A'%3EP%3C/text%3E%3C/svg%3E"
     />
 
-    <!-- Google Fonts: Noto Sans Sinhala & Noto Serif Sinhala -->
+    <!-- Typography: Plus Jakarta Sans + Noto Sans Sinhala + JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;600;800&family=Noto+Serif+Sinhala:wght@700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Noto+Sans+Sinhala:wght@400;600;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
 
-    <!-- Shared Design System & Section Stylesheets (root-relative so /t/<slug> works cleanly) -->
+    <!-- Shared Design System & Section Stylesheets -->
     <link rel="stylesheet" href="/assets/css/theme.css" />
     <link rel="stylesheet" href="/assets/css/frontpage.css" />
     <link rel="stylesheet" href="/assets/css/sections.css" />
   </head>
   <body>
-    <!-- Sticky Transparent-to-Cream Blur Navbar -->
-    <header class="site-header" id="site-header">
-      <div class="container navbar">
-        <!-- Left: Logo/Monogram + Brand Wordmark -->
-        <a href="#home" class="brand" aria-label="PaperFlow Home">
-          <img
-            src=""
-            alt=""
-            class="brand-logo-img"
-            data-teacher-logo
-            hidden
-            style="display:none"
-          />
-          <span class="brand-monogram" data-teacher-monogram aria-hidden="true">P</span>
-          <span class="brand-name" data-config="brand-name">PaperFlow</span>
-        </a>
+    <!-- ==================================================================
+         VIEW 1: PAPERFLOW SAAS MAIN LANDING PAGE (Default / Home)
+         ================================================================== -->
+    <div id="pf-saas-view" class="pf-saas-only pf-saas-page">
+      <!-- 3-Zone Top Bar Contract -->
+      <header class="pf-saas-header">
+        <div class="container pf-saas-navbar">
+          <a href="#top" class="pf-saas-brand" aria-label="PaperFlow Home">
+            <span class="brand-monogram" aria-hidden="true">P</span>
+            <span>PaperFlow</span>
+          </a>
 
-        <!-- Center: Navigation Links -->
-        <nav aria-label="Primary Navigation">
-          <ul class="nav-links">
-            <li>
-              <a href="#home" class="nav-link is-active" data-nav="home">Home</a>
-            </li>
-            <li>
-              <a href="#about" class="nav-link" data-nav="about">Educator</a>
-            </li>
-            <li>
-              <a
-                href="/portal/index.html?section=modules"
-                class="nav-link"
-                data-nav="modules"
-                data-link="modules"
-                data-portal-action="modules"
-              >
-                Class Modules
-              </a>
-            </li>
-            <li>
-              <a
-                href="/portal/index.html?section=exams"
-                class="nav-link"
-                data-nav="exams"
-                data-link="exams"
-                data-portal-action="exams"
-              >
-                Online Exams
-              </a>
-            </li>
-            <li>
-              <a href="#contact" class="nav-link" data-nav="contact">Contact</a>
-            </li>
+          <nav aria-label="PaperFlow Navigation">
+            <ul class="pf-saas-nav">
+              <li><a href="#features">Features</a></li>
+              <li><a href="#how-it-works">How It Works</a></li>
+              <li><a href="#pricing">Pricing</a></li>
+              <li><a href="#faq">FAQ</a></li>
+              <li><a href="/portal/index.html?mode=super-admin">Main Admin</a></li>
+            </ul>
+          </nav>
+
+          <div class="pf-saas-header-actions">
+            <a href="#inquiry" class="pf-saas-nav-cta">Request Portal</a>
+            <button
+              type="button"
+              id="saas-hamburger-btn"
+              class="pf-saas-hamburger"
+              aria-label="Open navigation menu"
+              aria-expanded="false"
+              aria-controls="saas-mobile-menu"
+            >
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <div id="saas-mobile-menu" class="pf-saas-mobile-menu" aria-label="Mobile Navigation">
+          <ul class="pf-saas-mobile-links">
+            <li><a href="#features" data-saas-mobile-link>Features</a></li>
+            <li><a href="#how-it-works" data-saas-mobile-link>How It Works</a></li>
+            <li><a href="#demo-teachers" data-saas-mobile-link>Demo Teacher</a></li>
+            <li><a href="#pricing" data-saas-mobile-link>Pricing</a></li>
+            <li><a href="#faq" data-saas-mobile-link>FAQ</a></li>
+            <li><a href="/portal/index.html?mode=super-admin">Main Admin</a></li>
           </ul>
-        </nav>
-
-        <!-- Far Right: Main Admin, Sign In & Mobile Toggle -->
-        <div class="nav-actions">
-          <a
-            href="/portal/index.html?mode=super-admin"
-            class="btn-super-admin-nav"
-            data-link="super-admin"
-          >
-            Main Admin
+          <a href="#inquiry" class="pf-saas-btn-primary" style="width:100%" data-saas-mobile-link>
+            Request / Start Portal
           </a>
-          <a
-            href="/portal/index.html"
-            class="btn-signin"
-            data-link="signin"
-            data-portal-action="signin"
-          >
-            Sign In
-          </a>
-          <button
-            type="button"
-            id="hamburger-btn"
-            class="hamburger-btn"
-            aria-label="Open navigation menu"
-            aria-expanded="false"
-            aria-controls="mobile-menu"
-          >
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="3" y1="6" x2="21" y2="6" />
-              <line x1="3" y1="12" x2="21" y2="12" />
-              <line x1="3" y1="18" x2="21" y2="18" />
-            </svg>
-          </button>
         </div>
-      </div>
+      </header>
 
-      <!-- Collapsible Mobile Menu -->
-      <div id="mobile-menu" class="mobile-menu" aria-label="Mobile Navigation">
-        <ul class="mobile-nav-list">
-          <li><a href="#home" class="nav-link is-active" data-nav="home">Home</a></li>
-          <li><a href="#about" class="nav-link" data-nav="about">Educator</a></li>
-          <li>
-            <a
-              href="/portal/index.html?section=modules"
-              class="nav-link"
-              data-nav="modules"
-              data-link="modules"
-              data-portal-action="modules"
-            >
-              Class Modules
-            </a>
-          </li>
-          <li>
-            <a
-              href="/portal/index.html?section=exams"
-              class="nav-link"
-              data-nav="exams"
-              data-link="exams"
-              data-portal-action="exams"
-            >
-              Online Exams
-            </a>
-          </li>
-          <li><a href="#contact" class="nav-link" data-nav="contact">Contact</a></li>
-        </ul>
-        <a
-          href="/portal/index.html"
-          class="btn-signin"
-          data-link="signin"
-          data-portal-action="signin"
-        >
-          Sign In
-        </a>
-        <a
-          href="/portal/index.html?mode=super-admin"
-          class="btn-super-admin-nav"
-          data-link="super-admin"
-        >
-          Main Admin
-        </a>
-      </div>
-    </header>
+      <main id="top">
+        <!-- 1. Minimal SaaS Hero Section -->
+        <section class="pf-saas-hero" aria-labelledby="saas-hero-heading">
+          <div class="container pf-saas-hero-grid">
+            <div class="pf-saas-hero-copy">
+              <p class="pf-saas-kicker">For Sri Lankan School, A/L &amp; O/L Teachers and Tuition Institutes</p>
+              <h1 id="saas-hero-heading" class="pf-saas-headline">
+                Launch your own branded online exam portal in minutes.
+              </h1>
+              <p class="pf-saas-subheadline">
+                Run timed MCQ quizzes, PDF question papers, batch student onboarding, and automatic islandwide or district rankings under your own teacher link and institute colors.
+              </p>
 
-    <!-- Unavailable / Inactive Teacher Slug Banner -->
-    <div id="pf-unavailable-banner" class="pf-unavailable-banner" hidden style="display:none" role="alert">
-      <div class="container pf-unavailable-inner">
-        <div>
-          <strong id="pf-unavailable-title">Teacher page not found or inactive</strong>
-          <p id="pf-unavailable-desc" style="margin:4px 0 0;font-size:0.9rem;">
-            This teacher portal link is currently unavailable. Return to PaperFlow Home to browse active teachers.
-          </p>
-        </div>
-        <a href="/" class="btn-signin">Back to PaperFlow Home</a>
-      </div>
-    </div>
-
-    <main id="home">
-      <!-- Clean 2-Column Hero Section -->
-      <section class="hero" aria-labelledby="hero-heading">
-        <!-- Subtle Left Mid-Green Organic Shape & Thin Gold Framing Curve -->
-        <svg class="hero-bg-curve" viewBox="0 0 1440 820" preserveAspectRatio="none" aria-hidden="true">
-          <path
-            d="M0 0 L340 0 C250 130, 145 215, 118 395 C92 565, 130 705, 0 820 Z"
-            fill="var(--green-500)"
-            opacity="0.22"
-          />
-          <path
-            d="M362 0 C268 136, 162 222, 134 402 C108 568, 144 708, 18 820"
-            fill="none"
-            stroke="var(--gold)"
-            stroke-width="1.8"
-            opacity="0.65"
-          />
-        </svg>
-
-        <div class="hero-container">
-          <!-- Left Column: Inward Spiral Notebook Card -->
-          <div class="hero-card-col">
-            <div class="hero-notebook hero-fade hero-fade-1">
-              <div class="notebook-spiral" aria-hidden="true">
-                <span></span><span></span><span></span><span></span><span></span>
-                <span></span><span></span><span></span><span></span>
+              <div class="pf-saas-hero-actions">
+                <a href="#inquiry" class="pf-saas-btn-primary">
+                  Request / Start Portal
+                </a>
+                <a href="/t/demo" class="pf-saas-btn-secondary">
+                  View Demo Teacher
+                </a>
               </div>
 
-              <div class="notebook-inner">
-                <!-- Level 1: Small Gold Tagline -->
-                <p class="hero-tag hero-fade hero-fade-1" data-teacher-eyebrow>PaperFlow SaaS Platform</p>
+              <div class="pf-saas-meta-row">
+                <span>PDF &amp; MCQ Papers</span>
+                <span aria-hidden="true">&middot;</span>
+                <span>CSV Student &amp; Question Import</span>
+                <span aria-hidden="true">&middot;</span>
+                <a href="/portal/index.html?teacher=demo" class="pf-saas-inline-link">Open Demo Student Portal</a>
+              </div>
+            </div>
 
-                <!-- Level 2: Main Headline -->
-                <h1 id="hero-heading" class="hero-headline hero-fade hero-fade-2">
-                  Smart Online Classes &amp; Examination Portal
-                </h1>
+            <!-- Interactive Product Showcase Card -->
+            <div class="pf-saas-preview" aria-label="PaperFlow Platform Preview">
+              <div class="pf-saas-preview-bar">
+                <span class="pf-saas-preview-url" id="pf-preview-url">paperflow.lk/t/your-name</span>
+                <div class="pf-saas-preview-tabs" role="tablist" aria-label="Platform Workflow Preview">
+                  <button type="button" class="pf-saas-preview-tab is-active" role="tab" aria-selected="true" data-preview-tab="exams">
+                    PDF + MCQ
+                  </button>
+                  <button type="button" class="pf-saas-preview-tab" role="tab" aria-selected="false" data-preview-tab="rankings">
+                    Rankings
+                  </button>
+                  <button type="button" class="pf-saas-preview-tab" role="tab" aria-selected="false" data-preview-tab="branding">
+                    Branding
+                  </button>
+                </div>
+              </div>
 
-                <!-- Level 3: Gold Accent Highlight + Subtitle -->
-                <p class="hero-subline hero-fade hero-fade-3" data-teacher-subline>
-                  <span class="hero-accent-word" data-teacher-subject>Multi-Tenant</span>
-                  <span class="hero-subline-sep" aria-hidden="true">&middot;</span>
-                  <span data-teacher-subtitle-text>Built for Sri Lankan teachers and tuition institutes</span>
-                </p>
-
-                <!-- Primary & Secondary Pill CTAs -->
-                <div class="hero-actions hero-fade hero-fade-4">
-                  <a href="/portal/index.html" class="hero-btn-primary" data-link="signin" data-portal-action="signin">
-                    Open Student Portal
-                  </a>
-                  <a href="#teachers-directory" class="hero-btn-outline" data-hero-secondary-cta>
-                    Browse Teachers
-                  </a>
+              <div class="pf-saas-preview-body">
+                <div class="pf-saas-preview-pane is-active" data-preview-pane="exams">
+                  <div>
+                    <h2 class="pf-saas-preview-title">PDF Question Papers &amp; Timed MCQs</h2>
+                    <p class="pf-saas-preview-sub">
+                      Upload an A/L or O/L PDF paper or bulk-import MCQs via CSV. Students answer side-by-side with an automatic countdown timer.
+                    </p>
+                  </div>
+                  <div class="pf-saas-preview-list">
+                    <div class="pf-saas-preview-row">
+                      <span class="pf-saas-preview-row-label">Paper Format</span>
+                      <span class="pf-saas-preview-row-val">PDF + Digital Answer Sheet</span>
+                    </div>
+                    <div class="pf-saas-preview-row">
+                      <span class="pf-saas-preview-row-label">MCQ Import</span>
+                      <span class="pf-saas-preview-row-val">CSV Bulk Upload / Extractor</span>
+                    </div>
+                    <div class="pf-saas-preview-row">
+                      <span class="pf-saas-preview-row-label">Grading &amp; Review</span>
+                      <span class="pf-saas-preview-row-val">100% Instant Auto-Score</span>
+                    </div>
+                  </div>
+                  <div class="pf-saas-preview-foot">
+                    <span>Works smoothly on mobile &amp; desktop</span>
+                    <a href="/t/demo/portal" class="pf-saas-inline-link">Try Demo Portal &rarr;</a>
+                  </div>
                 </div>
 
-                <!-- Compact Contact & Institute Badges -->
-                <div class="hero-card-footer hero-fade hero-fade-4">
-                  <a href="tel:" class="hero-phone-link" data-teacher-phone-link hidden style="display:none" aria-label="Contact number">
-                    <span class="hero-phone-icon" aria-hidden="true">
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
-                      </svg>
-                    </span>
-                    <span data-teacher-phone></span>
-                  </a>
+                <div class="pf-saas-preview-pane" data-preview-pane="rankings">
+                  <div>
+                    <h2 class="pf-saas-preview-title">Automatic Island, District &amp; Institute Ranks</h2>
+                    <p class="pf-saas-preview-sub">
+                      Combined ranking across multiple sittings with one-click branded PNG posters and printable PDF merit lists.
+                    </p>
+                  </div>
+                  <div class="pf-saas-preview-list">
+                    <div class="pf-saas-preview-row">
+                      <span class="pf-saas-preview-row-label">Rank Breakdown</span>
+                      <span class="pf-saas-preview-row-val">Island · District · Institute</span>
+                    </div>
+                    <div class="pf-saas-preview-row">
+                      <span class="pf-saas-preview-row-label">Result Posters</span>
+                      <span class="pf-saas-preview-row-val">Shareable PNG &amp; PDF Export</span>
+                    </div>
+                    <div class="pf-saas-preview-row">
+                      <span class="pf-saas-preview-row-label">Batch Filtering</span>
+                      <span class="pf-saas-preview-row-val">2026 / 2027 / 2028 A/L &amp; O/L</span>
+                    </div>
+                  </div>
+                  <div class="pf-saas-preview-foot">
+                    <span>Includes teacher logo &amp; colors on exports</span>
+                    <a href="#pricing" class="pf-saas-inline-link">See Packages &rarr;</a>
+                  </div>
+                </div>
 
-                  <div class="hero-badges" data-teacher-institutes aria-label="Institutes">
-                    <span class="institute-badge-pill">Online Classes</span>
-                    <span class="institute-badge-pill">Tuition Institutes</span>
+                <div class="pf-saas-preview-pane" data-preview-pane="branding">
+                  <div>
+                    <h2 class="pf-saas-preview-title">Dedicated Page &amp; Portal Per Teacher</h2>
+                    <p class="pf-saas-preview-sub">
+                      Manage all teachers from one Main Admin console. Each teacher receives an isolated student portal with custom logo and colors.
+                    </p>
+                  </div>
+                  <div class="pf-saas-preview-list">
+                    <div class="pf-saas-preview-row">
+                      <span class="pf-saas-preview-row-label">Unique Teacher Link</span>
+                      <span class="pf-saas-preview-row-val">/t/your-name</span>
+                    </div>
+                    <div class="pf-saas-preview-row">
+                      <span class="pf-saas-preview-row-label">Theme Customization</span>
+                      <span class="pf-saas-preview-row-val">Primary Color · Accent · Logo</span>
+                    </div>
+                    <div class="pf-saas-preview-row">
+                      <span class="pf-saas-preview-row-label">Student Separation</span>
+                      <span class="pf-saas-preview-row-val">Zero SaaS Ads on Teacher Page</span>
+                    </div>
+                  </div>
+                  <div class="pf-saas-preview-foot">
+                    <span>Ready in minutes via Main Admin</span>
+                    <a href="/portal/index.html?mode=super-admin" class="pf-saas-inline-link">Open Main Admin &rarr;</a>
                   </div>
                 </div>
               </div>
             </div>
           </div>
+        </section>
 
-          <!-- Right Column: Teacher Portrait Above Soft Notebook Paper -->
-          <div class="hero-photo-col">
-            <div class="hero-photo-stage">
-              <div class="hero-paper-backdrop" aria-hidden="true">
-                <div class="hero-paper-holes">
-                  <span></span><span></span><span></span><span></span>
-                  <span></span><span></span><span></span><span></span>
+        <!-- 2. Key Features for Teachers (Asymmetric Bento Grid) -->
+        <section id="features" class="pf-saas-section" aria-labelledby="saas-features-heading">
+          <div class="container">
+            <div class="pf-saas-section-head">
+              <p class="pf-saas-section-kicker">Key Features for Teachers</p>
+              <h2 id="saas-features-heading" class="pf-saas-section-title">
+                Everything you need to conduct online exams and classes cleanly
+              </h2>
+              <p class="pf-saas-section-desc">
+                Designed specifically for Sri Lankan tuition workflows—supporting Sinhala and English papers, batch schedules, and quick result publishing without technical complexity.
+              </p>
+            </div>
+
+            <div class="pf-saas-bento">
+              <article class="pf-saas-bento-card pf-saas-bento-card--wide">
+                <p class="pf-saas-bento-num">01</p>
+                <h3 class="pf-saas-bento-title">PDF Exam Support</h3>
+                <p class="pf-saas-bento-desc">
+                  Upload full A/L or O/L PDF question papers directly. Students view the PDF paper alongside a clean digital answer sheet with countdown timer and auto-submit.
+                </p>
+                <span class="pf-saas-bento-meta">Cloud PDF Hosting &middot; Timed Digital Answer Sheet</span>
+              </article>
+
+              <article class="pf-saas-bento-card pf-saas-bento-card--wide">
+                <p class="pf-saas-bento-num">02</p>
+                <h3 class="pf-saas-bento-title">MCQ Handling &amp; CSV Bulk Import</h3>
+                <p class="pf-saas-bento-desc">
+                  Create interactive timed MCQ tests, extract questions from past paper PDFs, or bulk-import hundreds of questions and students from a simple CSV file.
+                </p>
+                <span class="pf-saas-bento-meta">CSV Bulk Import &middot; Instant Auto-Grading</span>
+              </article>
+
+              <article class="pf-saas-bento-card">
+                <p class="pf-saas-bento-num">03</p>
+                <h3 class="pf-saas-bento-title">Automatic Rankings &amp; Result Export</h3>
+                <p class="pf-saas-bento-desc">
+                  Calculate single-exam or combined multi-paper rankings by island, district, and tuition institute. Export branded PNG rank posters, PDFs, or CSV sheets.
+                </p>
+                <span class="pf-saas-bento-meta">Island &middot; District &middot; Institute Ranks</span>
+              </article>
+
+              <article class="pf-saas-bento-card">
+                <p class="pf-saas-bento-num">04</p>
+                <h3 class="pf-saas-bento-title">Student &amp; Batch Management</h3>
+                <p class="pf-saas-bento-desc">
+                  Group students by exam year, batch, and physical or online institute. Generate unique Student IDs and target exams to specific batches cleanly.
+                </p>
+                <span class="pf-saas-bento-meta">Batch Targeting &middot; Student IDs</span>
+              </article>
+
+              <article class="pf-saas-bento-card">
+                <p class="pf-saas-bento-num">05</p>
+                <h3 class="pf-saas-bento-title">Custom Branding Per Teacher</h3>
+                <p class="pf-saas-bento-desc">
+                  Every teacher receives a separate URL, institute logo, teacher portrait (with clean placeholder fallback), primary/accent colors, and custom hero headline.
+                </p>
+                <span class="pf-saas-bento-meta">Isolated Teacher Page &amp; Student Portal</span>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. How It Works (Simple 3 Steps) -->
+        <section id="how-it-works" class="pf-saas-section pf-saas-section--alt" aria-labelledby="saas-how-heading">
+          <div class="container">
+            <div class="pf-saas-section-head">
+              <p class="pf-saas-section-kicker">How It Works</p>
+              <h2 id="saas-how-heading" class="pf-saas-section-title">
+                From setup to live student rankings in three simple steps
+              </h2>
+              <p class="pf-saas-section-desc">
+                No coding required. Configure your teacher identity once, publish exams anytime, and let PaperFlow handle grading and ranks.
+              </p>
+            </div>
+
+            <div class="pf-saas-steps">
+              <div class="pf-saas-step">
+                <span class="pf-saas-step-num">Step 01</span>
+                <h3 class="pf-saas-step-title">Teacher Profile &amp; Custom Page Setup</h3>
+                <p class="pf-saas-step-desc">
+                  Set up your teacher name, subject, institute name, unique URL slug, logo or photo, and brand colors in the Main Admin console.
+                </p>
+              </div>
+
+              <div class="pf-saas-step">
+                <span class="pf-saas-step-num">Step 02</span>
+                <h3 class="pf-saas-step-title">Upload Exams &amp; Add Students</h3>
+                <p class="pf-saas-step-desc">
+                  Import your student list using CSV, organize batches/exam years, and upload timed MCQ quizzes or PDF question papers.
+                </p>
+              </div>
+
+              <div class="pf-saas-step">
+                <span class="pf-saas-step-num">Step 03</span>
+                <h3 class="pf-saas-step-title">Students Take Exams &amp; View Rankings</h3>
+                <p class="pf-saas-step-desc">
+                  Share your teacher link with students. They sign in on phone or computer, complete timed exams, and view instant marks and rankings.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. Live Demo & Active Teacher Pages Preview -->
+        <section id="demo-teachers" class="pf-saas-section" aria-labelledby="saas-demo-heading">
+          <div class="container">
+            <div class="pf-saas-section-head">
+              <p class="pf-saas-section-kicker">Live Teacher Pages</p>
+              <h2 id="saas-demo-heading" class="pf-saas-section-title">
+                Preview a dedicated teacher portal in action
+              </h2>
+              <p class="pf-saas-section-desc">
+                Each active teacher page opens cleanly with only that teacher&rsquo;s branding, portrait, modules, and student portal&mdash;separate from PaperFlow marketing.
+              </p>
+            </div>
+            <div id="pf-teachers-grid" class="pf-directory-grid"></div>
+          </div>
+        </section>
+
+        <!-- 5. Pricing / Packages (Clear 3-Tier LKR Layout) -->
+        <section id="pricing" class="pf-saas-section pf-saas-section--alt" aria-labelledby="saas-pricing-heading">
+          <div class="container">
+            <div class="pf-saas-section-head">
+              <p class="pf-saas-section-kicker">Packages &amp; Pricing</p>
+              <h2 id="saas-pricing-heading" class="pf-saas-section-title">
+                Simple monthly LKR plans for solo teachers and institutes
+              </h2>
+              <p class="pf-saas-section-desc">
+                Transparent starter rates designed for Sri Lankan teachers. Placeholder LKR rates below can be updated anytime in one settings file.
+              </p>
+            </div>
+
+            <div id="pf-pricing-grid" class="pf-saas-pricing-grid">
+              <!-- Populated from PAPERFLOW_PRICING_PLANS in /assets/js/site-config.js (with clean SSR fallback) -->
+              <article class="pf-saas-price-card">
+                <div class="pf-saas-price-head">
+                  <h3 class="pf-saas-price-name">Starter</h3>
                 </div>
-                <div class="hero-paper-letters">
-                  <span class="faint-letter faint-letter-1">P</span>
-                  <span class="faint-letter faint-letter-2">A+</span>
-                  <span class="faint-letter faint-letter-3">Q</span>
-                  <span class="faint-letter faint-letter-4">100</span>
-                  <span class="faint-letter faint-letter-5">F</span>
+                <p class="pf-saas-price-audience">For individual school &amp; tuition teachers</p>
+                <div class="pf-saas-price-amount">
+                  <span class="pf-saas-price-value">LKR 4,900</span>
+                  <span class="pf-saas-price-period">/ month</span>
                 </div>
-              </div>
+                <ul class="pf-saas-price-features">
+                  <li>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                    <span>Dedicated /t/your-name teacher page &amp; portal</span>
+                  </li>
+                  <li>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                    <span>Up to 150 active students</span>
+                  </li>
+                  <li>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                    <span>Timed MCQ papers &amp; PDF exam workflows</span>
+                  </li>
+                  <li>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                    <span>Automatic marks &amp; student result history</span>
+                  </li>
+                </ul>
+                <button type="button" class="pf-saas-price-btn" data-select-plan="Starter">Select Starter</button>
+              </article>
 
-              <!-- 3 Line-Art Doodles -->
-              <div class="hero-doodles" aria-hidden="true">
-                <svg class="doodle doodle-starburst" viewBox="0 0 56 56" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M28 6 L32 21 L47 16 L36 27 L49 36 L33 35 L28 50 L23 35 L7 36 L20 27 L9 16 L24 21 Z" />
-                </svg>
+              <article class="pf-saas-price-card pf-saas-price-card--featured">
+                <div class="pf-saas-price-head">
+                  <h3 class="pf-saas-price-name">Pro</h3>
+                  <span class="pf-saas-price-tag">Recommended</span>
+                </div>
+                <p class="pf-saas-price-audience">Most popular for A/L &amp; O/L tuition classes</p>
+                <div class="pf-saas-price-amount">
+                  <span class="pf-saas-price-value">LKR 9,900</span>
+                  <span class="pf-saas-price-period">/ month</span>
+                </div>
+                <ul class="pf-saas-price-features">
+                  <li>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                    <span>Everything in Starter + custom logo &amp; theme colors</span>
+                  </li>
+                  <li>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                    <span>Up to 600 active students &amp; CSV bulk import</span>
+                  </li>
+                  <li>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                    <span>Automatic district, island &amp; institute rankings</span>
+                  </li>
+                  <li>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                    <span>Branded PNG rank cards &amp; PDF result exports</span>
+                  </li>
+                </ul>
+                <button type="button" class="pf-saas-price-btn" data-select-plan="Pro">Select Pro</button>
+              </article>
 
-                <svg class="doodle doodle-lightbulb" viewBox="0 0 56 64" fill="none" stroke="var(--green-500)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M28 14 C19 14 13 21 13 29 C13 35 17 39 20 43 L22 50 L34 50 L36 43 C39 39 43 35 43 29 C43 21 37 14 28 14 Z" />
-                  <line x1="23" y1="54" x2="33" y2="54" />
-                  <line x1="25" y1="58" x2="31" y2="58" />
-                  <line x1="28" y1="5" x2="28" y2="9" />
-                  <line x1="11" y1="15" x2="14" y2="18" />
-                  <line x1="45" y1="15" x2="42" y2="18" />
-                </svg>
-
-                <svg class="doodle doodle-book" viewBox="0 0 64 52" fill="none" stroke="var(--green-900)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M32 13 C25 9, 14 9, 8 13 L8 42 C14 38, 25 38, 32 42 C39 38, 50 38, 56 42 L56 13 C50 9, 39 9, 32 13 Z" />
-                  <line x1="32" y1="13" x2="32" y2="42" />
-                  <path d="M14 21 C19 19, 24 20, 27 22 M14 28 C19 26, 24 27, 27 29" />
-                  <path d="M50 21 C45 19, 40 20, 37 22 M50 28 C45 26, 40 27, 37 29" />
-                </svg>
-
-                <svg class="doodle-ola-leaf" viewBox="0 0 120 56" fill="none" stroke="var(--gold)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14 34 Q60 30 106 34 Q112 39 106 44 Q60 40 14 44 Q8 39 14 34 Z" />
-                  <path d="M12 22 Q60 18 108 22 Q114 28 108 33 Q60 29 12 33 Q6 28 12 22 Z" fill="rgba(251, 247, 236, 0.72)" />
-                  <circle cx="36" cy="27" r="2.2" />
-                  <circle cx="84" cy="27" r="2.2" />
-                  <path d="M36 25 C34 15, 42 12, 46 21" />
-                  <path d="M84 25 C86 15, 78 12, 74 21" />
-                  <line x1="44" y1="25" x2="76" y2="25" stroke-opacity="0.7" />
-                  <line x1="46" y1="29" x2="74" y2="29" stroke-opacity="0.7" />
-                </svg>
-              </div>
-
-              <!-- Speech Bubble -->
-              <div class="hero-speech-bubble" data-teacher-bubble aria-hidden="true">
-                Smart Online Classes &amp; Timed Exams
-              </div>
-
-              <!-- 6 Floating Platform Feature Chips -->
-              <div class="hero-topic-chips" aria-hidden="true">
-                <span class="hero-chip hero-chip-1">MCQ Exams</span>
-                <span class="hero-chip hero-chip-2">PDF Papers</span>
-                <span class="hero-chip hero-chip-3">Modules</span>
-                <span class="hero-chip hero-chip-4">Rankings</span>
-                <span class="hero-chip hero-chip-5">Analytics</span>
-                <span class="hero-chip hero-chip-6">Revision</span>
-              </div>
-
-              <!-- Teacher Portrait -->
-              <div class="hero-cutout-shadow">
-                <img
-                  src="/assets/teacher-placeholder.svg"
-                  alt="Educator portrait"
-                  class="hero-teacher-cutout is-fallback"
-                  data-teacher-photo
-                  width="640"
-                  height="640"
-                  decoding="async"
-                  fetchpriority="high"
-                  onerror="this.onerror=null;this.classList.add('is-fallback');this.src='/assets/teacher-placeholder.svg';"
-                />
-              </div>
-              <div class="hero-photo-bottom-fade" aria-hidden="true"></div>
+              <article class="pf-saas-price-card">
+                <div class="pf-saas-price-head">
+                  <h3 class="pf-saas-price-name">Institute</h3>
+                </div>
+                <p class="pf-saas-price-audience">For multi-teacher tuition institutes &amp; schools</p>
+                <div class="pf-saas-price-amount">
+                  <span class="pf-saas-price-value">LKR 24,500</span>
+                  <span class="pf-saas-price-period">/ month</span>
+                </div>
+                <ul class="pf-saas-price-features">
+                  <li>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                    <span>Unlimited teachers with separate branded portals</span>
+                  </li>
+                  <li>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                    <span>Central Main Admin console to manage all educators</span>
+                  </li>
+                  <li>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                    <span>Multi-batch &amp; branch student management</span>
+                  </li>
+                  <li>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>
+                    <span>Backup tools &amp; priority onboarding support</span>
+                  </li>
+                </ul>
+                <button type="button" class="pf-saas-price-btn" data-select-plan="Institute">Select Institute</button>
+              </article>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <!-- Slim Stats Strip -->
-      <section class="hero-stats-strip" aria-label="Platform highlights">
-        <div class="container">
-          <div class="hero-stats-card">
-            <div class="hero-stat-item">
-              <span class="hero-stat-value">100%</span>
-              <span class="hero-stat-label">Auto-Graded MCQs</span>
-            </div>
-            <div class="hero-stat-item">
-              <span class="hero-stat-value">24/7</span>
-              <span class="hero-stat-label">Student Portal Access</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Overlapping 3 Feature Cards -->
-      <section class="features-section" aria-label="Core Services">
-        <div class="container">
-          <div class="features-grid">
-            <!-- Card 1: Class Modules -->
-            <a
-              href="/portal/index.html?section=modules"
-              class="feature-card reveal reveal-delay-1"
-              data-link="modules"
-              data-portal-action="modules"
-            >
-              <div class="feature-icon" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <rect x="2" y="4" width="20" height="16" rx="4" />
-                  <polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none" />
-                </svg>
-              </div>
-              <div class="feature-body">
-                <h3 class="feature-title">Class Modules</h3>
-                <p class="feature-desc">Access recorded lessons, study materials, and live class links in one place.</p>
-              </div>
-            </a>
-
-            <!-- Card 2: Online Exams -->
-            <a
-              href="/portal/index.html?section=exams"
-              class="feature-card reveal reveal-delay-2"
-              data-link="exams"
-              data-portal-action="exams"
-            >
-              <div class="feature-icon" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                  <polyline points="14 2 14 8 20 8" />
-                  <path d="m9 15 2 2 4-4" />
-                </svg>
-              </div>
-              <div class="feature-body">
-                <h3 class="feature-title">Online Exams</h3>
-                <p class="feature-desc">Timed MCQ papers, PDF exam workflows, and instant score analytics.</p>
-              </div>
-            </a>
-
-            <!-- Card 3: Student Portal -->
-            <a
-              href="/portal/index.html?section=portal"
-              class="feature-card reveal reveal-delay-3"
-              data-link="portal"
-              data-portal-action="portal"
-            >
-              <div class="feature-icon" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-                  <circle cx="12" cy="7" r="4" />
-                </svg>
-              </div>
-              <div class="feature-body">
-                <h3 class="feature-title">Student Portal</h3>
-                <p class="feature-desc">Track your marks, district rankings, notes, and monthly progress.</p>
-              </div>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================================================================
-           Active Teacher Portals Directory (Shown on PaperFlow Home /)
-           ================================================================ -->
-      <section id="teachers-directory" class="lp-section lp-section--white" aria-labelledby="teachers-directory-heading">
-        <div class="container">
-          <div class="lp-section-header scroll-reveal">
-            <p class="lp-kicker">Educators &amp; Institutes</p>
-            <h2 id="teachers-directory-heading" class="lp-title lp-title--green">
-              Active Teacher Portals on PaperFlow
-            </h2>
-            <p class="lp-subtitle">
-              Choose a teacher or tuition institute below to open their branded landing page and student exam portal.
-            </p>
-          </div>
-          <div id="pf-teachers-grid" class="pf-directory-grid"></div>
-        </div>
-      </section>
-
-      <!-- ================================================================
-           2. About the Educator / Platform (White)
-           ================================================================ -->
-      <section id="about" class="lp-section lp-section--white" aria-labelledby="about-heading">
-        <div class="container">
-          <div class="about-grid">
-            <div class="about-visual scroll-reveal">
-              <div class="about-backdrop-shape" aria-hidden="true"></div>
-              <span class="about-accent-letter" data-teacher-monogram aria-hidden="true">P</span>
-              <div class="about-photo-wrap">
-                <img
-                  src="/assets/teacher-placeholder.svg"
-                  alt="Educator portrait"
-                  class="about-photo is-fallback"
-                  data-teacher-about-photo
-                  width="640"
-                  height="640"
-                  loading="lazy"
-                  decoding="async"
-                  onerror="this.onerror=null;this.classList.add('is-fallback');this.src='/assets/teacher-placeholder.svg';"
-                />
-              </div>
-              <div class="about-accent-pill">
-                <span class="about-badge-icon" aria-hidden="true">
-                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                    <circle cx="12" cy="8" r="6" />
-                    <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
-                  </svg>
-                </span>
-                <span class="about-badge-value" data-teacher-about-badge>PaperFlow</span>
-              </div>
-            </div>
-
-            <div class="scroll-reveal">
-              <div class="lp-section-header lp-section-header--left">
-                <p class="lp-kicker" data-teacher-about-kicker>About the Platform</p>
-                <h2 id="about-heading" class="lp-title lp-title--green" data-teacher-about-name>
-                  PaperFlow Learning Suite
+        <!-- 6. FAQ + Contact / Onboarding Inquiry Section -->
+        <section id="faq" class="pf-saas-section" aria-labelledby="saas-faq-heading">
+          <div class="container pf-saas-contact-grid">
+            <!-- Left Column: Short Teacher FAQs -->
+            <div>
+              <div class="pf-saas-section-head" style="margin-bottom:24px;">
+                <p class="pf-saas-section-kicker">Teacher FAQ</p>
+                <h2 id="saas-faq-heading" class="pf-saas-section-title">
+                  Common questions before getting started
                 </h2>
-                <p class="about-degree" data-teacher-about-sub>Multi-Tenant Examination &amp; Tuition Platform</p>
               </div>
 
-              <p class="about-bio" data-teacher-about-bio>
-                PaperFlow gives each teacher and tuition institute their own custom-branded landing page and
-                complete online examination portal — combining structured class modules, timed MCQ quizzes,
-                PDF question papers, and real-time student ranking reports in one unified system.
+              <div class="pf-saas-faq-list">
+                <div class="faq-item pf-saas-faq-item is-open">
+                  <button type="button" class="faq-trigger" aria-expanded="true" aria-controls="saas-faq-1">
+                    <span>Will my students see PaperFlow pricing or other teachers?</span>
+                    <span class="faq-icon" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+                    </span>
+                  </button>
+                  <div id="saas-faq-1" class="faq-panel">
+                    <div class="faq-panel-inner">
+                      <p class="faq-answer">
+                        No. When students open your personal link (<code>/t/your-name</code> or <code>?teacher=your-name</code>), they see only your branding, classes, and student portal&mdash;never PaperFlow SaaS marketing or pricing.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="faq-item pf-saas-faq-item">
+                  <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="saas-faq-2">
+                    <span>Can I upload Sinhala, English, or diagram-heavy PDF papers?</span>
+                    <span class="faq-icon" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+                    </span>
+                  </button>
+                  <div id="saas-faq-2" class="faq-panel">
+                    <div class="faq-panel-inner">
+                      <p class="faq-answer">
+                        Yes. Any PDF paper in Sinhala, English, or Tamil&mdash;including equations, graphs, and diagrams&mdash;uploads cleanly and pairs with an interactive timed digital answer sheet.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="faq-item pf-saas-faq-item">
+                  <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="saas-faq-3">
+                    <span>How do I add a large class of students quickly?</span>
+                    <span class="faq-icon" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+                    </span>
+                  </button>
+                  <div id="saas-faq-3" class="faq-panel">
+                    <div class="faq-panel-inner">
+                      <p class="faq-answer">
+                        Use the Bulk Student Import tool inside your portal to upload a CSV spreadsheet of student names, exam years, institutes, and districts in one step.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="faq-item pf-saas-faq-item">
+                  <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="saas-faq-4">
+                    <span>Can students join from mobile phones?</span>
+                    <span class="faq-icon" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+                    </span>
+                  </button>
+                  <div id="saas-faq-4" class="faq-panel">
+                    <div class="faq-panel-inner">
+                      <p class="faq-answer">
+                        Yes. Students can open your portal, sit timed MCQ or PDF exams, and download their rank reports from Android, iPhone, tablet, or desktop browsers.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="faq-item pf-saas-faq-item">
+                  <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="saas-faq-5">
+                    <span>How do I create or test a teacher account right now?</span>
+                    <span class="faq-icon" aria-hidden="true">
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+                    </span>
+                  </button>
+                  <div id="saas-faq-5" class="faq-panel">
+                    <div class="faq-panel-inner">
+                      <p class="faq-answer">
+                        Click <strong>Main Admin</strong> to add a new teacher immediately, or click <strong>View Demo Teacher</strong> to explore a sample teacher page and exam portal.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Right Column: Simple Onboarding / Inquiry Form -->
+            <div id="inquiry" class="pf-saas-inquiry-card">
+              <h2 class="pf-saas-inquiry-title">Request / Start Your PaperFlow Portal</h2>
+              <p class="pf-saas-inquiry-sub">
+                Tell us your subject, institute, and preferred package. You can also launch teachers right away from Main Admin.
               </p>
 
-              <div class="about-highlights">
-                <div class="about-highlight-item">
-                  <span class="about-highlight-icon" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                  </span>
-                  <span>Custom Branded Pages</span>
+              <form id="pf-inquiry-form" class="pf-saas-form" novalidate>
+                <div class="pf-saas-form-row">
+                  <div class="pf-saas-field">
+                    <label for="inq-name" class="pf-saas-label">Teacher / Coordinator Name *</label>
+                    <input id="inq-name" name="name" type="text" class="pf-saas-input" placeholder="e.g. Mr. K. Perera" required />
+                  </div>
+                  <div class="pf-saas-field">
+                    <label for="inq-phone" class="pf-saas-label">Phone / WhatsApp *</label>
+                    <input id="inq-phone" name="phone" type="tel" class="pf-saas-input" placeholder="e.g. 077 123 4567" required />
+                  </div>
                 </div>
-                <div class="about-highlight-item">
-                  <span class="about-highlight-icon" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                  </span>
-                  <span>Timed MCQ &amp; PDF Exams</span>
-                </div>
-                <div class="about-highlight-item">
-                  <span class="about-highlight-icon" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                  </span>
-                  <span>Island &amp; District Rankings</span>
-                </div>
-                <div class="about-highlight-item">
-                  <span class="about-highlight-icon" aria-hidden="true">
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                  </span>
-                  <span>Bulk Student Onboarding</span>
-                </div>
-              </div>
 
-              <a href="/portal/index.html" class="btn-enrol" data-link="signin" data-portal-action="signin">
-                Open Student Portal
-              </a>
+                <div class="pf-saas-form-row">
+                  <div class="pf-saas-field">
+                    <label for="inq-subject" class="pf-saas-label">Subject &amp; Grade / Stream</label>
+                    <input id="inq-subject" name="subject" type="text" class="pf-saas-input" placeholder="e.g. A/L Physics, O/L Maths" />
+                  </div>
+                  <div class="pf-saas-field">
+                    <label for="inq-institute" class="pf-saas-label">Tuition Institute / School</label>
+                    <input id="inq-institute" name="instituteName" type="text" class="pf-saas-input" placeholder="e.g. Apex Academy, Kandy" />
+                  </div>
+                </div>
+
+                <div class="pf-saas-field">
+                  <label for="inq-plan" class="pf-saas-label">Preferred Package</label>
+                  <select id="inq-plan" name="plan" class="pf-saas-select">
+                    <option value="Starter">Starter (LKR 4,900 / month)</option>
+                    <option value="Pro" selected>Pro (LKR 9,900 / month)</option>
+                    <option value="Institute">Institute (LKR 24,500 / month)</option>
+                  </select>
+                </div>
+
+                <div class="pf-saas-field">
+                  <label for="inq-message" class="pf-saas-label">Notes or Preferred Link Slug (Optional)</label>
+                  <textarea id="inq-message" name="message" class="pf-saas-textarea" placeholder="e.g. Would like /t/perera-physics for 2026 &amp; 2027 A/L batches"></textarea>
+                </div>
+
+                <div id="pf-inquiry-feedback" hidden></div>
+
+                <button type="submit" id="pf-inquiry-submit" class="pf-saas-btn-primary" style="width:100%">
+                  Submit Portal Request
+                </button>
+              </form>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
 
-      <!-- ================================================================
-           3. Class Modules Preview (Soft Cream + Subtle Pattern)
-           ================================================================ -->
-      <section id="modules-preview" class="lp-section lp-section--cream" aria-labelledby="modules-heading">
-        <div class="lp-pattern" aria-hidden="true"></div>
-        <span class="section-deco-letter section-deco-letter--bl" aria-hidden="true">M</span>
-        <svg class="section-deco section-deco--tr" width="58" height="48" viewBox="0 0 64 52" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M32 13 C25 9, 14 9, 8 13 L8 42 C14 38, 25 38, 32 42 C39 38, 50 38, 56 42 L56 13 C50 9, 39 9, 32 13 Z" />
-          <line x1="32" y1="13" x2="32" y2="42" />
-          <path d="M14 21 C19 19, 24 20, 27 22 M14 28 C19 26, 24 27, 27 29" />
-          <path d="M50 21 C45 19, 40 20, 37 22 M50 28 C45 26, 40 27, 37 29" />
-        </svg>
+      <footer class="pf-saas-footer">
         <div class="container">
-          <div class="lp-section-header scroll-reveal">
-            <p class="lp-kicker">Class Modules</p>
-            <h2 id="modules-heading" class="lp-title">
-              Learn Every Syllabus Unit Step by Step
-            </h2>
-            <p class="lp-subtitle">
-              Watch recorded lessons, download short notes, and revise each topic at your own pace inside the portal.
-            </p>
-          </div>
-
-          <div class="modules-grid">
-            <article class="module-card scroll-reveal">
-              <div class="module-thumb" aria-hidden="true">
-                <svg viewBox="0 0 400 225" xmlns="http://www.w3.org/2000/svg">
-                  <rect width="400" height="225" fill="#1F3D2B" />
-                  <circle cx="340" cy="40" r="78" fill="#2F5A40" opacity="0.7" />
-                  <circle cx="70" cy="195" r="64" fill="#C9953A" opacity="0.18" />
-                  <rect x="38" y="42" width="160" height="14" rx="7" fill="#C9953A" />
-                  <rect x="38" y="70" width="220" height="10" rx="5" fill="#FBF7EC" opacity="0.22" />
-                  <rect x="38" y="90" width="175" height="10" rx="5" fill="#FBF7EC" opacity="0.15" />
-                  <rect x="38" y="130" width="90" height="58" rx="10" fill="#2F5A40" />
-                  <rect x="142" y="118" width="90" height="70" rx="10" fill="#5B7355" opacity="0.9" />
-                  <rect x="246" y="100" width="90" height="88" rx="10" fill="#C9953A" />
-                </svg>
-              </div>
-              <div class="module-body">
-                <p class="module-unit">Unit 01 &middot; Theory</p>
-                <h3 class="module-title">Core Theory &amp; Concept Foundations</h3>
-                <p class="module-desc">
-                  Structured video explanations and clear PDF handouts built from fundamentals up to exam-level mastery.
-                </p>
-                <div class="module-footer">
-                  <span class="module-meta">Recorded Lessons</span>
-                  <a
-                    href="/portal/index.html?section=modules"
-                    class="lp-btn-card"
-                    data-portal-action="modules"
-                    data-section-portal="classModules"
-                  >
-                    Open
-                  </a>
-                </div>
-              </div>
-            </article>
-
-            <article class="module-card scroll-reveal">
-              <div class="module-thumb" aria-hidden="true">
-                <svg viewBox="0 0 400 225" xmlns="http://www.w3.org/2000/svg">
-                  <rect width="400" height="225" fill="#2F5A40" />
-                  <circle cx="330" cy="180" r="90" fill="#1F3D2B" opacity="0.45" />
-                  <rect x="155" y="34" width="90" height="36" rx="10" fill="#C9953A" />
-                  <line x1="200" y1="70" x2="200" y2="96" stroke="#FBF7EC" stroke-width="3" />
-                  <line x1="95" y1="96" x2="305" y2="96" stroke="#FBF7EC" stroke-width="3" />
-                  <line x1="95" y1="96" x2="95" y2="118" stroke="#FBF7EC" stroke-width="3" />
-                  <line x1="200" y1="96" x2="200" y2="118" stroke="#FBF7EC" stroke-width="3" />
-                  <line x1="305" y1="96" x2="305" y2="118" stroke="#FBF7EC" stroke-width="3" />
-                  <rect x="52" y="118" width="86" height="44" rx="10" fill="#FBF7EC" />
-                  <rect x="157" y="118" width="86" height="44" rx="10" fill="#E4EBDD" />
-                  <rect x="262" y="118" width="86" height="44" rx="10" fill="#F1E2BE" />
-                </svg>
-              </div>
-              <div class="module-body">
-                <p class="module-unit">Unit 02 &middot; Revision</p>
-                <h3 class="module-title">Targeted Topic Revision &amp; Discussions</h3>
-                <p class="module-desc">
-                  Deep-dive revision modules organized by exam year and class batch for fast recall before exams.
-                </p>
-                <div class="module-footer">
-                  <span class="module-meta">Topic Libraries</span>
-                  <a
-                    href="/portal/index.html?section=modules"
-                    class="lp-btn-card"
-                    data-portal-action="modules"
-                    data-section-portal="classModules"
-                  >
-                    Open
-                  </a>
-                </div>
-              </div>
-            </article>
-
-            <article class="module-card scroll-reveal">
-              <div class="module-thumb" aria-hidden="true">
-                <svg viewBox="0 0 400 225" xmlns="http://www.w3.org/2000/svg">
-                  <rect width="400" height="225" fill="#1F3D2B" />
-                  <circle cx="80" cy="50" r="70" fill="#C9953A" opacity="0.16" />
-                  <path d="M44 166 L120 124 L196 140 L276 82 L352 54" fill="none" stroke="#C9953A" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
-                  <circle cx="120" cy="124" r="8" fill="#FBF7EC" />
-                  <circle cx="196" cy="140" r="8" fill="#FBF7EC" />
-                  <circle cx="276" cy="82" r="8" fill="#FBF7EC" />
-                  <circle cx="352" cy="54" r="10" fill="#C9953A" />
-                  <rect x="44" y="182" width="308" height="8" rx="4" fill="#FBF7EC" opacity="0.2" />
-                </svg>
-              </div>
-              <div class="module-body">
-                <p class="module-unit">Unit 03 &middot; Past Papers</p>
-                <h3 class="module-title">Past Paper Marking &amp; Answer Guides</h3>
-                <p class="module-desc">
-                  Step-by-step marking scheme walkthroughs, PDF explanations, and rank feedback after every paper.
-                </p>
-                <div class="module-footer">
-                  <span class="module-meta">Paper Reviews</span>
-                  <a
-                    href="/portal/index.html?section=modules"
-                    class="lp-btn-card"
-                    data-portal-action="modules"
-                    data-section-portal="classModules"
-                  >
-                    Open
-                  </a>
-                </div>
-              </div>
-            </article>
-          </div>
-
-          <div class="lp-section-cta scroll-reveal">
-            <a
-              href="/portal/index.html?section=modules"
-              class="lp-btn-outline"
-              data-portal-action="modules"
-              data-section-portal="classModules"
-            >
-              View All Class Modules
+          <div class="pf-saas-footer-top">
+            <a href="#top" class="pf-saas-brand">
+              <span class="brand-monogram" aria-hidden="true">P</span>
+              <span>PaperFlow</span>
             </a>
+            <div class="pf-saas-footer-links">
+              <a href="#features">Features</a>
+              <a href="#how-it-works">How It Works</a>
+              <a href="#pricing">Pricing</a>
+              <a href="/t/demo">Demo Teacher</a>
+              <a href="#inquiry">Request Portal</a>
+              <a href="/portal/index.html?mode=super-admin">Main Admin</a>
+            </div>
+          </div>
+          <div class="pf-saas-footer-bottom">
+            <span>&copy; PaperFlow. Built for Sri Lankan school, A/L &amp; O/L educators and tuition institutes.</span>
+            <span>Multi-Tenant Exam Portal SaaS</span>
           </div>
         </div>
-      </section>
+      </footer>
+    </div>
 
-      <!-- ================================================================
-           4. Online Exams Preview (White)
-           ================================================================ -->
-      <section id="exams-preview" class="lp-section lp-section--white" aria-labelledby="exams-heading">
-        <span class="section-deco-letter section-deco-letter--br" aria-hidden="true">Q</span>
-        <svg class="section-deco section-deco--tr" width="52" height="52" viewBox="0 0 56 56" fill="none" stroke="var(--gold)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M28 6 L32 21 L47 16 L36 27 L49 36 L33 35 L28 50 L23 35 L7 36 L20 27 L9 16 L24 21 Z" />
-        </svg>
-        <div class="container">
-          <div class="lp-section-header scroll-reveal">
-            <p class="lp-kicker">Online Exams</p>
-            <h2 id="exams-heading" class="lp-title lp-title--green">
-              Timed Assessments &amp; Instant Rankings
-            </h2>
-            <p class="lp-subtitle">
-              Sharpen exam speed and accuracy with weekly timed MCQ papers, uploaded PDF question papers, and automated score analysis.
-            </p>
-          </div>
+    <!-- ==================================================================
+         VIEW 2: DEDICATED TEACHER PORTAL LANDING PAGE (?teacher=slug or /t/slug)
+         Contains ZERO PaperFlow SaaS marketing, pricing, or inquiry copy.
+         ================================================================== -->
+    <div id="pf-teacher-view" class="pf-teacher-only">
+      <header class="site-header" id="site-header">
+        <div class="container navbar">
+          <a href="#home" class="brand" aria-label="Educator Home">
+            <img src="" alt="" class="brand-logo-img" data-teacher-logo hidden style="display:none" />
+            <span class="brand-monogram" data-teacher-monogram aria-hidden="true">P</span>
+            <span class="brand-name" data-config="brand-name">Educator</span>
+          </a>
 
-          <div class="exams-grid">
-            <article class="exam-card scroll-reveal">
-              <div class="exam-top">
-                <div class="exam-icon-box" aria-hidden="true">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                    <path d="m9 15 2 2 4-4" />
-                  </svg>
-                </div>
-                <span class="exam-status exam-status--open">Live Portal</span>
-              </div>
-              <h3 class="exam-title">Weekly Timed MCQ Assessment</h3>
-              <ul class="exam-specs">
-                <li class="exam-spec">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
-                  <span>45 Minutes</span>
-                </li>
-                <li class="exam-spec">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
-                  <span>40 Questions</span>
-                </li>
-              </ul>
-              <div class="exam-footer">
-                <span class="exam-type-label">Timed MCQ</span>
-                <a
-                  href="/portal/index.html?section=exams"
-                  class="lp-btn-card lp-btn-card--navy"
-                  data-portal-action="exams"
-                  data-section-portal="onlineExams"
-                >
-                  Start
-                </a>
-              </div>
-            </article>
+          <nav aria-label="Teacher Portal Navigation">
+            <ul class="nav-links">
+              <li><a href="#home" class="nav-link is-active" data-nav="home">Home</a></li>
+              <li><a href="#about" class="nav-link" data-nav="about">Educator</a></li>
+              <li><a href="/portal/index.html?section=modules" class="nav-link" data-nav="modules" data-link="modules" data-portal-action="modules">Class Modules</a></li>
+              <li><a href="/portal/index.html?section=exams" class="nav-link" data-nav="exams" data-link="exams" data-portal-action="exams">Online Exams</a></li>
+              <li><a href="#contact" class="nav-link" data-nav="contact">Contact</a></li>
+            </ul>
+          </nav>
 
-            <article class="exam-card scroll-reveal">
-              <div class="exam-top">
-                <div class="exam-icon-box" aria-hidden="true">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                    <path d="m9 15 2 2 4-4" />
-                  </svg>
-                </div>
-                <span class="exam-status exam-status--practice">Auto Graded</span>
-              </div>
-              <h3 class="exam-title">Unit Evaluation Question Paper</h3>
-              <ul class="exam-specs">
-                <li class="exam-spec">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
-                  <span>60 Minutes</span>
-                </li>
-                <li class="exam-spec">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
-                  <span>50 Questions</span>
-                </li>
-              </ul>
-              <div class="exam-footer">
-                <span class="exam-type-label">Instant Marks</span>
-                <a
-                  href="/portal/index.html?section=exams"
-                  class="lp-btn-card lp-btn-card--navy"
-                  data-portal-action="exams"
-                  data-section-portal="onlineExams"
-                >
-                  Start
-                </a>
-              </div>
-            </article>
-
-            <article class="exam-card scroll-reveal">
-              <div class="exam-top">
-                <div class="exam-icon-box" aria-hidden="true">
-                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-                    <polyline points="14 2 14 8 20 8" />
-                    <path d="m9 15 2 2 4-4" />
-                  </svg>
-                </div>
-                <span class="exam-status exam-status--scheduled">PDF Paper</span>
-              </div>
-              <h3 class="exam-title">Full Syllabus Model Exam Paper</h3>
-              <ul class="exam-specs">
-                <li class="exam-spec">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
-                  <span>90 Minutes</span>
-                </li>
-                <li class="exam-spec">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4" /><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" /></svg>
-                  <span>PDF + Answer Sheet</span>
-                </li>
-              </ul>
-              <div class="exam-footer">
-                <span class="exam-type-label">PDF + Marking</span>
-                <a
-                  href="/portal/index.html?section=exams"
-                  class="lp-btn-card lp-btn-card--navy"
-                  data-portal-action="exams"
-                  data-section-portal="onlineExams"
-                >
-                  Start
-                </a>
-              </div>
-            </article>
-          </div>
-
-          <div class="lp-section-cta scroll-reveal">
-            <a
-              href="/portal/index.html?section=exams"
-              class="lp-btn-outline"
-              data-portal-action="exams"
-              data-section-portal="onlineExams"
-            >
-              Browse All Online Exams
+          <div class="nav-actions">
+            <a href="/portal/index.html" class="btn-signin" data-link="signin" data-portal-action="signin">
+              Student Sign In
             </a>
+            <button
+              type="button"
+              id="hamburger-btn"
+              class="hamburger-btn"
+              aria-label="Open navigation menu"
+              aria-expanded="false"
+              aria-controls="mobile-menu"
+            >
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
           </div>
         </div>
-      </section>
 
-      <!-- ================================================================
-           5. Why Choose PaperFlow (Soft Cream + Subtle Pattern)
-           ================================================================ -->
-      <section id="why-us" class="lp-section lp-section--cream" aria-labelledby="why-heading">
-        <div class="lp-pattern" aria-hidden="true"></div>
-        <svg class="section-deco section-deco--tr" width="46" height="54" viewBox="0 0 56 64" fill="none" stroke="var(--green-500)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M28 14 C19 14 13 21 13 29 C13 35 17 39 20 43 L22 50 L34 50 L36 43 C39 39 43 35 43 29 C43 21 37 14 28 14 Z" />
-          <line x1="23" y1="54" x2="33" y2="54" />
-          <line x1="25" y1="58" x2="31" y2="58" />
-          <line x1="28" y1="5" x2="28" y2="9" />
-        </svg>
-        <div class="container">
-          <div class="lp-section-header scroll-reveal">
-            <p class="lp-kicker">Platform Highlights</p>
-            <h2 id="why-heading" class="lp-title">
-              Built for Consistent Examination Results
-            </h2>
-            <p class="lp-subtitle">
-              Everything teachers and students need to manage lessons, timed papers, PDF exams, and rank reports cleanly.
-            </p>
-          </div>
-
-          <div class="why-grid">
-            <article class="why-card scroll-reveal">
-              <div class="why-icon" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" /><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" /></svg>
-              </div>
-              <h3 class="why-title">Organized Syllabus Coverage</h3>
-              <p class="why-desc">
-                Keep class batches, exam years, and unit modules cleanly arranged for every student group.
-              </p>
-            </article>
-
-            <article class="why-card scroll-reveal">
-              <div class="why-icon" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><polyline points="14 2 14 8 20 8" /><line x1="8" y1="13" x2="16" y2="13" /><line x1="8" y1="17" x2="14" y2="17" /></svg>
-              </div>
-              <h3 class="why-title">PDF &amp; MCQ Question Papers</h3>
-              <p class="why-desc">
-                Run timed MCQ quizzes or publish uploaded PDF papers with digital answer sheets and automatic grading.
-              </p>
-            </article>
-
-            <article class="why-card scroll-reveal">
-              <div class="why-icon" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" /></svg>
-              </div>
-              <h3 class="why-title">Instant Scores &amp; Reviews</h3>
-              <p class="why-desc">
-                Students see instant scores, answer explanations, and accuracy summaries immediately upon submission.
-              </p>
-            </article>
-
-            <article class="why-card scroll-reveal">
-              <div class="why-icon" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="4" /><polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none" /></svg>
-              </div>
-              <h3 class="why-title">Recorded Class Libraries</h3>
-              <p class="why-desc">
-                Revisit missed lessons anytime with organized video modules and downloadable lecture notes.
-              </p>
-            </article>
-
-            <article class="why-card scroll-reveal">
-              <div class="why-icon" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg>
-              </div>
-              <h3 class="why-title">District &amp; Island Rankings</h3>
-              <p class="why-desc">
-                Generate shareable ranking posters and exportable result reports by district, institute, and batch.
-              </p>
-            </article>
-
-            <article class="why-card scroll-reveal">
-              <div class="why-icon" aria-hidden="true">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" /></svg>
-              </div>
-              <h3 class="why-title">Dedicated Teacher Branding</h3>
-              <p class="why-desc">
-                Each teacher gets a unique link with custom logo, portrait, theme colors, and headline.
-              </p>
-            </article>
-          </div>
+        <div id="mobile-menu" class="mobile-menu" aria-label="Mobile Navigation">
+          <ul class="mobile-nav-list">
+            <li><a href="#home" class="nav-link is-active" data-nav="home">Home</a></li>
+            <li><a href="#about" class="nav-link" data-nav="about">Educator</a></li>
+            <li><a href="/portal/index.html?section=modules" class="nav-link" data-nav="modules" data-link="modules" data-portal-action="modules">Class Modules</a></li>
+            <li><a href="/portal/index.html?section=exams" class="nav-link" data-nav="exams" data-link="exams" data-portal-action="exams">Online Exams</a></li>
+            <li><a href="#contact" class="nav-link" data-nav="contact">Contact</a></li>
+          </ul>
+          <a href="/portal/index.html" class="btn-signin" data-link="signin" data-portal-action="signin">
+            Student Sign In
+          </a>
         </div>
-      </section>
+      </header>
 
-      <!-- ================================================================
-           6. How It Works (White)
-           ================================================================ -->
-      <section id="how-it-works" class="lp-section lp-section--white" aria-labelledby="how-heading">
-        <div class="container">
-          <div class="lp-section-header scroll-reveal">
-            <p class="lp-kicker">How It Works</p>
-            <h2 id="how-heading" class="lp-title lp-title--green">
-              Start Learning in Four Simple Steps
-            </h2>
-            <p class="lp-subtitle">
-              Join from mobile or desktop to access your teacher&rsquo;s lessons, exams, and rankings.
-            </p>
-          </div>
-
-          <div class="steps-grid">
-            <div class="step-card scroll-reveal">
-              <div class="step-number">1</div>
-              <div>
-                <h3 class="step-title">Select Your Teacher</h3>
-                <p class="step-desc">
-                  Open your teacher&rsquo;s dedicated PaperFlow page or choose them from the directory.
-                </p>
-              </div>
-            </div>
-
-            <div class="step-card scroll-reveal">
-              <div class="step-number">2</div>
-              <div>
-                <h3 class="step-title">Sign In to Portal</h3>
-                <p class="step-desc">
-                  Use your student ID or registered email to unlock your class batch and materials.
-                </p>
-              </div>
-            </div>
-
-            <div class="step-card scroll-reveal">
-              <div class="step-number">3</div>
-              <div>
-                <h3 class="step-title">Complete Timed Exams</h3>
-                <p class="step-desc">
-                  Attempt scheduled online MCQs or PDF question papers within the exam window.
-                </p>
-              </div>
-            </div>
-
-            <div class="step-card scroll-reveal">
-              <div class="step-number">4</div>
-              <div>
-                <h3 class="step-title">Track Your Progress</h3>
-                <p class="step-desc">
-                  Review your instant scores, answer guides, and island/district ranking history.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================================================================
-           7. Stats Strip (Deep Green Contrast Section)
-           ================================================================ -->
-      <section id="stats" class="lp-section lp-section--deep-green stats-section" aria-label="Platform capabilities">
-        <div class="container">
-          <div class="stats-grid">
-            <div class="stat-item scroll-reveal">
-              <p id="stat-students" class="stat-value">100%</p>
-              <span class="stat-label">Auto-Graded Papers</span>
-            </div>
-            <div class="stat-item scroll-reveal">
-              <p id="stat-lessons" class="stat-value">PDF</p>
-              <span class="stat-label">Exam &amp; Note Workflows</span>
-            </div>
-            <div class="stat-item scroll-reveal">
-              <p id="stat-exams" class="stat-value">Live</p>
-              <span class="stat-label">Island &amp; District Ranks</span>
-            </div>
-            <div class="stat-item scroll-reveal">
-              <p id="stat-papers" class="stat-value">Multi</p>
-              <span class="stat-label">Teacher Portals</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================================================================
-           8. FAQ Accordion (White)
-           ================================================================ -->
-      <section id="faq" class="lp-section lp-section--white" aria-labelledby="faq-heading">
-        <div class="container">
-          <div class="lp-section-header scroll-reveal">
-            <p class="lp-kicker">Frequently Asked Questions</p>
-            <h2 id="faq-heading" class="lp-title lp-title--green">
-              Common Questions About PaperFlow
-            </h2>
-            <p class="lp-subtitle">
-              Everything students, teachers, and institute coordinators need to get started quickly.
-            </p>
-          </div>
-
-          <div class="faq-list">
-            <div class="faq-item is-open scroll-reveal">
-              <button
-                type="button"
-                class="faq-trigger"
-                aria-expanded="true"
-                aria-controls="faq-panel-1"
-              >
-                <span>How do I open a specific teacher&rsquo;s page and portal?</span>
-                <span class="faq-icon" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
-                </span>
-              </button>
-              <div id="faq-panel-1" class="faq-panel">
-                <div class="faq-panel-inner">
-                  <p class="faq-answer">
-                    Visit the teacher&rsquo;s dedicated URL (for example <code>/t/demo</code> or <code>?teacher=demo</code>) or pick their card from the Active Teacher Portals list on the home page.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div class="faq-item scroll-reveal">
-              <button
-                type="button"
-                class="faq-trigger"
-                aria-expanded="false"
-                aria-controls="faq-panel-2"
-              >
-                <span>How do online MCQ and PDF exams work?</span>
-                <span class="faq-icon" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
-                </span>
-              </button>
-              <div id="faq-panel-2" class="faq-panel">
-                <div class="faq-panel-inner">
-                  <p class="faq-answer">
-                    Sign in to the Student Portal and open Online Exams. Timed MCQs auto-grade immediately upon submission, and PDF exams display the question paper beside a digital answer sheet.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div class="faq-item scroll-reveal">
-              <button
-                type="button"
-                class="faq-trigger"
-                aria-expanded="false"
-                aria-controls="faq-panel-3"
-              >
-                <span>Can I add or edit teachers and custom branding?</span>
-                <span class="faq-icon" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
-                </span>
-              </button>
-              <div id="faq-panel-3" class="faq-panel">
-                <div class="faq-panel-inner">
-                  <p class="faq-answer">
-                    Yes. Click <strong>Main Admin</strong> in the top bar to manage teachers, set their unique URL slug, institute name, portrait/logo URL, colors, and hero headline.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div class="faq-item scroll-reveal">
-              <button
-                type="button"
-                class="faq-trigger"
-                aria-expanded="false"
-                aria-controls="faq-panel-4"
-              >
-                <span>Does the student portal work on mobile phones?</span>
-                <span class="faq-icon" aria-hidden="true">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
-                </span>
-              </button>
-              <div id="faq-panel-4" class="faq-panel">
-                <div class="faq-panel-inner">
-                  <p class="faq-answer">
-                    Yes. Both the landing pages and the online examination portal adapt smoothly to mobile phones, tablets, and desktop screens.
-                  </p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ================================================================
-           9. Final Call to Action
-           ================================================================ -->
-      <section id="enrol-cta" class="cta-banner" aria-labelledby="cta-heading">
-        <div class="lp-pattern" aria-hidden="true"></div>
-        <div class="cta-bg-letters" aria-hidden="true">
-          <span class="cta-bg-letter">P</span>
-          <span class="cta-bg-letter">F</span>
-        </div>
-
-        <div class="container">
-          <div class="cta-content scroll-reveal">
-            <h2 id="cta-heading" class="cta-heading">Start Using PaperFlow Today</h2>
-            <p class="cta-text" data-teacher-cta-text>
-              Open the Student Portal to access your classes and exams, or manage teachers from Main Admin.
-            </p>
-            <div class="cta-actions">
-              <a href="/portal/index.html" class="btn-enrol" data-link="signin" data-portal-action="signin">
-                Open Student Portal
-              </a>
-              <a
-                href=""
-                target="_blank"
-                rel="noopener noreferrer"
-                class="btn-whatsapp-cta"
-                data-whatsapp-link
-                hidden
-                style="display:none"
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L0 24l6.32-1.66a11.87 11.87 0 0 0 5.74 1.46h.01c6.55 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.78h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.75.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.9 7c0 5.45-4.44 9.87-9.89 9.87zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35z" />
-                </svg>
-                <span>Message on WhatsApp</span>
-              </a>
-            </div>
-          </div>
-        </div>
-      </section>
-    </main>
-
-    <!-- ================================================================
-         10. Footer
-         ================================================================ -->
-    <footer id="contact" class="site-footer">
-      <div class="container">
-        <div class="footer-grid">
+      <!-- Unavailable / Inactive Teacher Slug Banner -->
+      <div id="pf-unavailable-banner" class="pf-unavailable-banner" hidden style="display:none" role="alert">
+        <div class="container pf-unavailable-inner">
           <div>
-            <h2 class="footer-brand-title" data-teacher-footer-title>PaperFlow</h2>
-            <p class="footer-brand-sub" data-teacher-footer-sub>Multi-Tenant Online Exam Platform</p>
-            <p class="footer-about" data-teacher-footer-desc>
-              Dedicated landing pages, online MCQ assessments, PDF exam workflows, and ranking analytics for Sri Lankan teachers and tuition institutes.
+            <strong id="pf-unavailable-title">Teacher page not found or inactive</strong>
+            <p id="pf-unavailable-desc" style="margin:4px 0 0;font-size:0.9rem;">
+              This teacher portal link is currently unavailable. Return to PaperFlow Home to continue.
             </p>
-            <div class="footer-socials">
-              <a
-                href=""
-                target="_blank"
-                rel="noopener noreferrer"
-                class="social-link"
-                aria-label="Facebook"
-                data-social="facebook"
-                hidden
-                style="display:none"
-              >
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
-                </svg>
-              </a>
-              <a
-                href=""
-                target="_blank"
-                rel="noopener noreferrer"
-                class="social-link"
-                aria-label="YouTube"
-                data-social="youtube"
-                hidden
-                style="display:none"
-              >
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.3 31.3 0 0 0 0 12a31.3 31.3 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.3 31.3 0 0 0 24 12a31.3 31.3 0 0 0-.5-5.8zM9.6 15.6V8.4l6.3 3.6-6.3 3.6z" />
-                </svg>
-              </a>
-              <a
-                href=""
-                target="_blank"
-                rel="noopener noreferrer"
-                class="social-link"
-                aria-label="WhatsApp"
-                data-whatsapp-link
-                hidden
-                style="display:none"
-              >
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L0 24l6.32-1.66a11.87 11.87 0 0 0 5.74 1.46h.01c6.55 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.78h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.75.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.9 7c0 5.45-4.44 9.87-9.89 9.87z" />
-                </svg>
-              </a>
-            </div>
           </div>
-
-          <div>
-            <h3 class="footer-col-title">Quick Links</h3>
-            <ul class="footer-links">
-              <li><a href="#home">Home</a></li>
-              <li><a href="#about">Educator</a></li>
-              <li>
-                <a
-                  href="/portal/index.html?section=modules"
-                  data-portal-action="modules"
-                  data-section-portal="classModules"
-                >
-                  Class Modules
-                </a>
-              </li>
-              <li>
-                <a
-                  href="/portal/index.html?section=exams"
-                  data-portal-action="exams"
-                  data-section-portal="onlineExams"
-                >
-                  Online Exams
-                </a>
-              </li>
-              <li><a href="/portal/index.html?mode=super-admin" data-link="super-admin">Main Admin</a></li>
-              <li>
-                <a
-                  href="/portal/index.html"
-                  data-portal-action="signin"
-                  data-section-portal="signIn"
-                >
-                  Sign In
-                </a>
-              </li>
-            </ul>
-          </div>
-
-          <div>
-            <h3 class="footer-col-title">Contact Details</h3>
-            <ul class="footer-contact-list">
-              <li class="footer-contact-item" hidden style="display:none">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
-                <span data-contact="phone"></span>
-              </li>
-              <li class="footer-contact-item" hidden style="display:none">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" /><polyline points="22,6 12,13 2,6" /></svg>
-                <span data-contact="email"></span>
-              </li>
-              <li class="footer-contact-item">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
-                <span data-contact="location">Sri Lanka &middot; Online &amp; Islandwide Tuition</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-
-        <div class="footer-bottom">
-          <span data-teacher-copyright>&copy; PaperFlow. All rights reserved.</span>
-          <span>Powered by PaperFlow</span>
+          <a href="/" class="btn-signin">Back to Home</a>
         </div>
       </div>
-    </footer>
 
-    <!-- Floating Back-to-Top & Optional WhatsApp Buttons -->
+      <main id="home">
+        <!-- Teacher Branded 2-Column Hero -->
+        <section class="hero" aria-labelledby="hero-heading">
+          <svg class="hero-bg-curve" viewBox="0 0 1440 820" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M0 0 L340 0 C250 130, 145 215, 118 395 C92 565, 130 705, 0 820 Z" fill="var(--green-500)" opacity="0.22" />
+            <path d="M362 0 C268 136, 162 222, 134 402 C108 568, 144 708, 18 820" fill="none" stroke="var(--gold)" stroke-width="1.8" opacity="0.65" />
+          </svg>
+
+          <div class="hero-container">
+            <div class="hero-card-col">
+              <div class="hero-notebook hero-fade hero-fade-1">
+                <div class="notebook-spiral" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span>
+                </div>
+
+                <div class="notebook-inner">
+                  <p class="hero-tag hero-fade hero-fade-1" data-teacher-eyebrow>Online Classes &amp; Exams</p>
+                  <h1 id="hero-heading" class="hero-headline hero-fade hero-fade-2">
+                    Student Examination Portal
+                  </h1>
+                  <p class="hero-subline hero-fade hero-fade-3" data-teacher-subline>
+                    <span class="hero-accent-word" data-teacher-subject>Institute</span>
+                    <span class="hero-subline-sep" aria-hidden="true">&middot;</span>
+                    <span data-teacher-subtitle-text>Structured lessons, timed MCQ papers, and live rankings</span>
+                  </p>
+
+                  <div class="hero-actions hero-fade hero-fade-4">
+                    <a href="/portal/index.html" class="hero-btn-primary" data-link="signin" data-portal-action="signin">
+                      Open Student Portal
+                    </a>
+                    <a href="/portal/index.html?section=exams" class="hero-btn-outline" data-link="exams" data-portal-action="exams">
+                      Online Exams
+                    </a>
+                  </div>
+
+                  <div class="hero-card-footer hero-fade hero-fade-4">
+                    <a href="tel:" class="hero-phone-link" data-teacher-phone-link hidden style="display:none" aria-label="Contact number">
+                      <span class="hero-phone-icon" aria-hidden="true">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                        </svg>
+                      </span>
+                      <span data-teacher-phone></span>
+                    </a>
+                    <div class="hero-badges" data-teacher-institutes aria-label="Institutes"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hero-photo-col">
+              <div class="hero-photo-stage">
+                <div class="hero-paper-backdrop" aria-hidden="true">
+                  <div class="hero-paper-holes">
+                    <span></span><span></span><span></span><span></span>
+                    <span></span><span></span><span></span><span></span>
+                  </div>
+                </div>
+
+                <div class="hero-cutout-shadow">
+                  <img
+                    src="/assets/teacher-placeholder.svg"
+                    alt="Educator portrait"
+                    class="hero-teacher-cutout is-fallback"
+                    data-teacher-photo
+                    width="640"
+                    height="640"
+                    decoding="async"
+                    onerror="this.onerror=null;this.classList.add('is-fallback');this.src='/assets/teacher-placeholder.svg';"
+                  />
+                </div>
+                <div class="hero-photo-bottom-fade" aria-hidden="true"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Student Quick Actions -->
+        <section class="features-section" aria-label="Student Portal Sections">
+          <div class="container">
+            <div class="features-grid">
+              <a href="/portal/index.html?section=modules" class="feature-card" data-link="modules" data-portal-action="modules">
+                <div class="feature-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="4" width="20" height="16" rx="4" />
+                    <polygon points="10 8.5 16 12 10 15.5 10 8.5" fill="currentColor" stroke="none" />
+                  </svg>
+                </div>
+                <div class="feature-body">
+                  <h3 class="feature-title">Class Modules</h3>
+                  <p class="feature-desc">Recorded lessons, study guides, and unit materials for your class batch.</p>
+                </div>
+              </a>
+
+              <a href="/portal/index.html?section=exams" class="feature-card" data-link="exams" data-portal-action="exams">
+                <div class="feature-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                    <polyline points="14 2 14 8 20 8" />
+                    <path d="m9 15 2 2 4-4" />
+                  </svg>
+                </div>
+                <div class="feature-body">
+                  <h3 class="feature-title">Online Exams</h3>
+                  <p class="feature-desc">Attempt timed MCQ assessments and PDF question papers with instant feedback.</p>
+                </div>
+              </a>
+
+              <a href="/portal/index.html?section=portal" class="feature-card" data-link="portal" data-portal-action="portal">
+                <div class="feature-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                    <circle cx="12" cy="7" r="4" />
+                  </svg>
+                </div>
+                <div class="feature-body">
+                  <h3 class="feature-title">Results &amp; Rankings</h3>
+                  <p class="feature-desc">Check your scores, district rank, and answer explanations anytime.</p>
+                </div>
+              </a>
+            </div>
+          </div>
+        </section>
+
+        <!-- About the Educator -->
+        <section id="about" class="lp-section lp-section--white" aria-labelledby="about-heading">
+          <div class="container">
+            <div class="about-grid">
+              <div class="about-visual">
+                <div class="about-backdrop-shape" aria-hidden="true"></div>
+                <span class="about-accent-letter" data-teacher-monogram aria-hidden="true">P</span>
+                <div class="about-photo-wrap">
+                  <img
+                    src="/assets/teacher-placeholder.svg"
+                    alt="Educator portrait"
+                    class="about-photo is-fallback"
+                    data-teacher-about-photo
+                    width="640"
+                    height="640"
+                    loading="lazy"
+                    decoding="async"
+                    onerror="this.onerror=null;this.classList.add('is-fallback');this.src='/assets/teacher-placeholder.svg';"
+                  />
+                </div>
+                <div class="about-accent-pill">
+                  <span class="about-badge-icon" aria-hidden="true">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="8" r="6" />
+                      <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+                    </svg>
+                  </span>
+                  <span class="about-badge-value" data-teacher-about-badge>Academy</span>
+                </div>
+              </div>
+
+              <div>
+                <div class="lp-section-header lp-section-header--left">
+                  <p class="lp-kicker" data-teacher-about-kicker>About the Educator</p>
+                  <h2 id="about-heading" class="lp-title lp-title--green" data-teacher-about-name>
+                    Educator Name
+                  </h2>
+                  <p class="about-degree" data-teacher-about-sub>Subject &middot; Institute</p>
+                </div>
+
+                <p class="about-bio" data-teacher-about-bio>
+                  Sign in to the Student Portal to access recorded class modules, timed online MCQ papers, PDF question papers, and live rankings.
+                </p>
+
+                <a href="/portal/index.html" class="btn-enrol" data-link="signin" data-portal-action="signin">
+                  Open Student Portal
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Student Portal FAQ -->
+        <section id="teacher-faq" class="lp-section lp-section--cream" aria-labelledby="t-faq-heading">
+          <div class="container">
+            <div class="lp-section-header">
+              <p class="lp-kicker">Student Help</p>
+              <h2 id="t-faq-heading" class="lp-title lp-title--green">Student Portal Guide</h2>
+              <p class="lp-subtitle">Quick answers for signing in and completing your scheduled exams.</p>
+            </div>
+
+            <div class="faq-list">
+              <div class="faq-item is-open">
+                <button type="button" class="faq-trigger" aria-expanded="true" aria-controls="t-faq-panel-1">
+                  <span>How do I sign in to take an online exam?</span>
+                  <span class="faq-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+                  </span>
+                </button>
+                <div id="t-faq-panel-1" class="faq-panel">
+                  <div class="faq-panel-inner">
+                    <p class="faq-answer">
+                      Click <strong>Student Sign In</strong> above and log in using your Student ID or registered email and password provided by your class.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="t-faq-panel-2">
+                  <span>How do timed MCQ and PDF exams work?</span>
+                  <span class="faq-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+                  </span>
+                </button>
+                <div id="t-faq-panel-2" class="faq-panel">
+                  <div class="faq-panel-inner">
+                    <p class="faq-answer">
+                      Open Online Exams inside the portal. Select your active paper to start the timer; answers save as you go and grade automatically when submitted.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="faq-item">
+                <button type="button" class="faq-trigger" aria-expanded="false" aria-controls="t-faq-panel-3">
+                  <span>Where can I check my scores and rankings?</span>
+                  <span class="faq-icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
+                  </span>
+                </button>
+                <div id="t-faq-panel-3" class="faq-panel">
+                  <div class="faq-panel-inner">
+                    <p class="faq-answer">
+                      Visit the Results &amp; Rankings tab inside your Student Portal to see your mark breakdown, district rank, and answer review once published.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer id="contact" class="site-footer">
+        <div class="container">
+          <div class="footer-grid">
+            <div>
+              <h2 class="footer-brand-title" data-teacher-footer-title>Educator</h2>
+              <p class="footer-brand-sub" data-teacher-footer-sub>Online Classes &amp; Exam Portal</p>
+              <p class="footer-about" data-teacher-footer-desc>
+                Access recorded class modules, timed online exams, and student rankings.
+              </p>
+              <div class="footer-socials">
+                <a href="" target="_blank" rel="noopener noreferrer" class="social-link" aria-label="WhatsApp" data-whatsapp-link hidden style="display:none">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L0 24l6.32-1.66a11.87 11.87 0 0 0 5.74 1.46h.01c6.55 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.78h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.75.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.9 7c0 5.45-4.44 9.87-9.89 9.87z" />
+                  </svg>
+                </a>
+              </div>
+            </div>
+
+            <div>
+              <h3 class="footer-col-title">Student Links</h3>
+              <ul class="footer-links">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">Educator</a></li>
+                <li><a href="/portal/index.html?section=modules" data-portal-action="modules" data-section-portal="classModules">Class Modules</a></li>
+                <li><a href="/portal/index.html?section=exams" data-portal-action="exams" data-section-portal="onlineExams">Online Exams</a></li>
+                <li><a href="/portal/index.html" data-portal-action="signin" data-section-portal="signIn">Student Sign In</a></li>
+                <li><a href="/portal/index.html?login=teacher" data-portal-action="teacher-signin" data-section-portal="teacherSignIn">Teacher Portal Login</a></li>
+              </ul>
+            </div>
+
+            <div>
+              <h3 class="footer-col-title">Class Contact</h3>
+              <ul class="footer-contact-list">
+                <li class="footer-contact-item" hidden style="display:none">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" /></svg>
+                  <span data-contact="phone"></span>
+                </li>
+                <li class="footer-contact-item">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" /><circle cx="12" cy="10" r="3" /></svg>
+                  <span data-contact="location">Sri Lanka</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="footer-bottom">
+            <span data-teacher-copyright>&copy; Educator Portal.</span>
+            <span>Powered by PaperFlow</span>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <!-- Floating Back-to-Top -->
     <div class="floating-actions">
-      <button
-        type="button"
-        id="back-to-top-btn"
-        class="back-to-top"
-        aria-label="Back to top"
-        title="Back to top"
-      >
+      <button type="button" id="back-to-top-btn" class="back-to-top" aria-label="Back to top" title="Back to top">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="18 15 12 9 6 15" />
         </svg>
       </button>
-      <a
-        href=""
-        target="_blank"
-        rel="noopener noreferrer"
-        class="floating-whatsapp"
-        aria-label="Contact on WhatsApp"
-        title="Contact on WhatsApp"
-        data-whatsapp-link
-        hidden
-        style="display:none"
-      >
-        <svg width="28" height="28" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-          <path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L0 24l6.32-1.66a11.87 11.87 0 0 0 5.74 1.46h.01c6.55 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.78h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.75.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.9 7c0 5.45-4.44 9.87-9.89 9.87zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35z" />
-        </svg>
-      </a>
     </div>
 
-    <!-- Lightweight Modal for About / Enrol / Contact & Portal Link Handling -->
-    <div
-      id="info-modal-backdrop"
-      class="info-modal-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="info-modal-title"
-      aria-hidden="true"
-    >
+    <!-- Lightweight Modal for Teacher Contact / Portal Routing Fallback -->
+    <div id="info-modal-backdrop" class="info-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="info-modal-title" aria-hidden="true">
       <div class="info-modal">
         <div class="info-modal-header">
           <h2 id="info-modal-title" class="info-modal-title">Details</h2>
-          <button
-            type="button"
-            id="info-modal-close"
-            class="info-modal-close"
-            aria-label="Close modal"
-          >
+          <button type="button" id="info-modal-close" class="info-modal-close" aria-label="Close modal">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <line x1="18" y1="6" x2="6" y2="18" />
               <line x1="6" y1="6" x2="18" y2="18" />
@@ -1300,7 +1028,7 @@
       </div>
     </div>
 
-    <!-- Shared Site Config & Separate Plain JS Controllers (root-relative for /t/<slug>) -->
+    <!-- Shared Site Config & Controllers -->
     <script defer src="/assets/js/site-config.js"></script>
     <script defer src="/assets/js/supabase-config.js"></script>
     <script defer src="/assets/js/frontpage.js"></script>

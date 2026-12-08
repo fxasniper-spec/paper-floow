@@ -23,6 +23,7 @@ const SUPABASE_PUBLISHABLE_KEY =
 
 const DATA_DIR = path.resolve(__dirname, '.data');
 const TEACHERS_FILE = path.join(DATA_DIR, 'teachers.json');
+const INQUIRIES_FILE = path.join(DATA_DIR, 'inquiries.json');
 const SUPER_ADMIN_FILE = path.join(DATA_DIR, 'super-admin.json');
 const SUPER_ADMIN_SESSION_SECRET =
   (process.env.SESSION_SECRET || '').trim() || crypto.randomBytes(32).toString('hex');
@@ -54,13 +55,50 @@ interface TeacherRecord {
   heroSubtitle: string;
   phone: string;
   isActive: boolean;
+  portalUsername: string;
+  portalPasswordSalt: string;
+  portalPasswordHash: string;
   createdAt: string;
   updatedAt: string;
+}
+
+interface PublicTeacherView {
+  id: string;
+  slug: string;
+  name: string;
+  subject: string;
+  instituteName: string;
+  logoUrl: string;
+  photoUrl: string;
+  primaryColor: string;
+  accentColor: string;
+  heroHeadline: string;
+  heroSubtitle: string;
+  phone: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface AdminTeacherView extends PublicTeacherView {
+  portalUsername: string;
+  hasPortalPassword: boolean;
 }
 
 interface SuperAdminCredentialRecord {
   salt: string;
   passwordHash: string;
+  createdAt: string;
+}
+
+interface OnboardingInquiryRecord {
+  id: string;
+  name: string;
+  subject: string;
+  instituteName: string;
+  phone: string;
+  plan: 'Starter' | 'Pro' | 'Institute';
+  message: string;
   createdAt: string;
 }
 
@@ -79,6 +117,9 @@ const DEFAULT_SEED_TEACHERS: TeacherRecord[] = [
     heroSubtitle: 'Structured lessons, timed MCQ & PDF exams, and instant performance tracking.',
     phone: '',
     isActive: true,
+    portalUsername: 'demo',
+    portalPasswordSalt: '',
+    portalPasswordHash: '',
     createdAt: '2026-01-01T00:00:00.000Z',
     updatedAt: '2026-01-01T00:00:00.000Z',
   },
@@ -128,6 +169,43 @@ function cleanTeacherField(raw: unknown, maxLen: number): string {
     .slice(0, maxLen);
 }
 
+function normalizePortalUsername(raw: unknown): string {
+  const s = String(raw == null ? '' : raw)
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9._@-]+/g, '');
+  if (!/^[a-z0-9][a-z0-9._@-]{1,63}$/.test(s)) return '';
+  return s;
+}
+
+function toPublicTeacher(t: TeacherRecord): PublicTeacherView {
+  return {
+    id: t.id,
+    slug: t.slug,
+    name: t.name,
+    subject: t.subject,
+    instituteName: t.instituteName,
+    logoUrl: t.logoUrl,
+    photoUrl: t.photoUrl,
+    primaryColor: t.primaryColor,
+    accentColor: t.accentColor,
+    heroHeadline: t.heroHeadline,
+    heroSubtitle: t.heroSubtitle,
+    phone: t.phone,
+    isActive: t.isActive,
+    createdAt: t.createdAt,
+    updatedAt: t.updatedAt,
+  };
+}
+
+function toAdminTeacher(t: TeacherRecord): AdminTeacherView {
+  return {
+    ...toPublicTeacher(t),
+    portalUsername: t.portalUsername || t.slug,
+    hasPortalPassword: Boolean(t.portalPasswordSalt && t.portalPasswordHash),
+  };
+}
+
 function sanitizeTeacherRecord(raw: unknown): TeacherRecord | null {
   if (!raw || typeof raw !== 'object') return null;
   const r = raw as Record<string, unknown>;
@@ -135,6 +213,13 @@ function sanitizeTeacherRecord(raw: unknown): TeacherRecord | null {
   const name = cleanTeacherField(r.name, 120);
   if (!slug || !name) return null;
   const nowIso = new Date().toISOString();
+  const portalUsername = normalizePortalUsername(r.portalUsername) || slug;
+  const salt = typeof r.portalPasswordSalt === 'string' && /^[a-f0-9]{32,128}$/i.test(r.portalPasswordSalt)
+    ? r.portalPasswordSalt
+    : '';
+  const hash = typeof r.portalPasswordHash === 'string' && /^[a-f0-9]{128}$/i.test(r.portalPasswordHash)
+    ? r.portalPasswordHash
+    : '';
   return {
     id: cleanTeacherField(r.id, 64) || `teacher-${crypto.randomBytes(6).toString('hex')}`,
     slug,
@@ -149,6 +234,9 @@ function sanitizeTeacherRecord(raw: unknown): TeacherRecord | null {
     heroSubtitle: cleanTeacherField(r.heroSubtitle, 320),
     phone: cleanTeacherField(r.phone, 40),
     isActive: r.isActive !== false,
+    portalUsername,
+    portalPasswordSalt: salt && hash ? salt : '',
+    portalPasswordHash: salt && hash ? hash : '',
     createdAt: cleanTeacherField(r.createdAt, 40) || nowIso,
     updatedAt: cleanTeacherField(r.updatedAt, 40) || nowIso,
   };
@@ -185,6 +273,32 @@ async function writeTeachers(list: TeacherRecord[]): Promise<void> {
   const tmpFile = `${TEACHERS_FILE}.${crypto.randomBytes(6).toString('hex')}.tmp`;
   await fs.writeFile(tmpFile, JSON.stringify(list, null, 2), 'utf8');
   await fs.rename(tmpFile, TEACHERS_FILE);
+}
+
+let inquiriesWriteQueue: Promise<unknown> = Promise.resolve();
+function withInquiriesLock<T>(fn: () => Promise<T>): Promise<T> {
+  const next = inquiriesWriteQueue.then(fn, fn);
+  inquiriesWriteQueue = next.catch(() => {});
+  return next;
+}
+
+async function readInquiries(): Promise<OnboardingInquiryRecord[]> {
+  await ensureDataDir();
+  try {
+    const raw = await fs.readFile(INQUIRIES_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as OnboardingInquiryRecord[]) : [];
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException)?.code === 'ENOENT') return [];
+    throw err;
+  }
+}
+
+async function writeInquiries(list: OnboardingInquiryRecord[]): Promise<void> {
+  await ensureDataDir();
+  const tmpFile = `${INQUIRIES_FILE}.${crypto.randomBytes(6).toString('hex')}.tmp`;
+  await fs.writeFile(tmpFile, JSON.stringify(list, null, 2), 'utf8');
+  await fs.rename(tmpFile, INQUIRIES_FILE);
 }
 
 function getEnvMainAdminPassword(): string {
@@ -274,6 +388,69 @@ function requireSuperAdmin(req: Request, res: Response, next: NextFunction): voi
     return;
   }
   next();
+}
+
+interface TeacherTokenClaims {
+  role: 'teacher_admin';
+  teacherId: string;
+  slug: string;
+  username: string;
+  exp: number;
+}
+
+function issueTeacherToken(teacher: TeacherRecord): string {
+  const payload = Buffer.from(
+    JSON.stringify({
+      role: 'teacher_admin',
+      teacherId: teacher.id,
+      slug: teacher.slug,
+      username: teacher.portalUsername || teacher.slug,
+      exp: Date.now() + SUPER_ADMIN_TOKEN_TTL_MS,
+      nonce: crypto.randomBytes(8).toString('hex'),
+    })
+  ).toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', SUPER_ADMIN_SESSION_SECRET)
+    .update(payload)
+    .digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifyTeacherToken(token: string): TeacherTokenClaims | null {
+  const parts = String(token || '').split('.');
+  if (parts.length !== 2) return null;
+  const [payloadB64, sigB64] = parts;
+  if (!payloadB64 || !sigB64) return null;
+  const expectedSig = crypto
+    .createHmac('sha256', SUPER_ADMIN_SESSION_SECRET)
+    .update(payloadB64)
+    .digest('base64url');
+  const sigBuf = Buffer.from(sigB64);
+  const expectedBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+    return null;
+  }
+  try {
+    const parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as Partial<TeacherTokenClaims>;
+    if (
+      parsed.role === 'teacher_admin' &&
+      typeof parsed.teacherId === 'string' &&
+      typeof parsed.slug === 'string' &&
+      typeof parsed.exp === 'number' &&
+      parsed.exp > Date.now()
+    ) {
+      return {
+        role: 'teacher_admin',
+        teacherId: parsed.teacherId,
+        slug: parsed.slug,
+        username: typeof parsed.username === 'string' ? parsed.username : parsed.slug,
+        exp: parsed.exp,
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
 }
 
 interface R2Config {
@@ -600,10 +777,10 @@ async function startServer(): Promise<void> {
           res.status(404).json({ error: 'Teacher page not found or inactive.' });
           return;
         }
-        res.json({ teacher: matched });
+        res.json({ teacher: toPublicTeacher(matched) });
         return;
       }
-      res.json({ teachers: teachers.filter((t) => t.isActive) });
+      res.json({ teachers: teachers.filter((t) => t.isActive).map(toPublicTeacher) });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Could not load teachers.';
       res.status(500).json({ error: message });
@@ -613,7 +790,7 @@ async function startServer(): Promise<void> {
   app.get('/api/teachers', requireSuperAdmin, async (_req: Request, res: Response) => {
     try {
       const teachers = await readTeachers();
-      res.json({ teachers });
+      res.json({ teachers: teachers.map(toAdminTeacher) });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Could not load teachers.';
       res.status(500).json({ error: message });
@@ -636,10 +813,34 @@ async function startServer(): Promise<void> {
         return;
       }
 
+      const rawUsername = typeof body.portalUsername === 'string' ? body.portalUsername.trim() : '';
+      const portalUsername = rawUsername ? normalizePortalUsername(rawUsername) : slug;
+      if (!portalUsername) {
+        res.status(400).json({
+          error: 'Portal username must be 2–64 characters using lowercase letters, numbers, dots, hyphens, underscores, or @.',
+        });
+        return;
+      }
+
+      const rawPassword = typeof body.portalPassword === 'string' ? body.portalPassword : '';
+      let portalPasswordSalt = '';
+      let portalPasswordHash = '';
+      if (rawPassword.length > 0) {
+        if (rawPassword.length < 6 || rawPassword.length > 128) {
+          res.status(400).json({ error: 'Teacher portal password must be between 6 and 128 characters.' });
+          return;
+        }
+        portalPasswordSalt = crypto.randomBytes(16).toString('hex');
+        portalPasswordHash = hashPasswordScrypt(rawPassword, portalPasswordSalt).toString('hex');
+      }
+
       const result = await withTeachersLock(async () => {
         const teachers = await readTeachers();
         if (teachers.some((t) => t.slug.toLowerCase() === slug)) {
-          return { conflict: true as const };
+          return { conflict: true as const, error: `A teacher with slug "${slug}" already exists.` };
+        }
+        if (teachers.some((t) => (t.portalUsername || t.slug).toLowerCase() === portalUsername)) {
+          return { conflict: true as const, error: `Portal username "${portalUsername}" is already used by another teacher.` };
         }
         const nowIso = new Date().toISOString();
         const created: TeacherRecord = {
@@ -656,6 +857,9 @@ async function startServer(): Promise<void> {
           heroSubtitle: cleanTeacherField(body.heroSubtitle, 320),
           phone: cleanTeacherField(body.phone, 40),
           isActive: body.isActive !== false,
+          portalUsername,
+          portalPasswordSalt,
+          portalPasswordHash,
           createdAt: nowIso,
           updatedAt: nowIso,
         };
@@ -665,10 +869,10 @@ async function startServer(): Promise<void> {
       });
 
       if (result.conflict) {
-        res.status(409).json({ error: `A teacher with slug "${slug}" already exists.` });
+        res.status(409).json({ error: result.error });
         return;
       }
-      res.status(201).json({ teacher: result.teacher });
+      res.status(201).json({ teacher: toAdminTeacher(result.teacher) });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Could not create teacher.';
       res.status(500).json({ error: message });
@@ -679,6 +883,17 @@ async function startServer(): Promise<void> {
     try {
       const id = cleanTeacherField(req.params.id, 64);
       const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+
+      let nextPasswordSalt: string | null = null;
+      let nextPasswordHash: string | null = null;
+      if (typeof body.portalPassword === 'string' && body.portalPassword.length > 0) {
+        if (body.portalPassword.length < 6 || body.portalPassword.length > 128) {
+          res.status(400).json({ error: 'Teacher portal password must be between 6 and 128 characters.' });
+          return;
+        }
+        nextPasswordSalt = crypto.randomBytes(16).toString('hex');
+        nextPasswordHash = hashPasswordScrypt(body.portalPassword, nextPasswordSalt).toString('hex');
+      }
 
       const outcome = await withTeachersLock(async () => {
         const teachers = await readTeachers();
@@ -705,6 +920,22 @@ async function startServer(): Promise<void> {
           return { status: 400 as const, error: 'Teacher name cannot be empty.' };
         }
 
+        let nextUsername = current.portalUsername || current.slug;
+        if (body.portalUsername !== undefined) {
+          const rawUn = typeof body.portalUsername === 'string' ? body.portalUsername.trim() : '';
+          nextUsername = rawUn ? normalizePortalUsername(rawUn) : nextSlug;
+          if (!nextUsername) {
+            return {
+              status: 400 as const,
+              error: 'Portal username must be 2–64 characters using lowercase letters, numbers, dots, hyphens, underscores, or @.',
+            };
+          }
+          if (teachers.some((t, i) => i !== idx && (t.portalUsername || t.slug).toLowerCase() === nextUsername)) {
+            return { status: 409 as const, error: `Portal username "${nextUsername}" is already used by another teacher.` };
+          }
+        }
+
+        const clearPw = body.clearPortalPassword === true;
         const updated: TeacherRecord = {
           ...current,
           slug: nextSlug,
@@ -727,6 +958,9 @@ async function startServer(): Promise<void> {
             body.heroSubtitle !== undefined ? cleanTeacherField(body.heroSubtitle, 320) : current.heroSubtitle,
           phone: body.phone !== undefined ? cleanTeacherField(body.phone, 40) : current.phone,
           isActive: body.isActive !== undefined ? Boolean(body.isActive) : current.isActive,
+          portalUsername: nextUsername,
+          portalPasswordSalt: clearPw ? '' : (nextPasswordSalt ?? current.portalPasswordSalt),
+          portalPasswordHash: clearPw ? '' : (nextPasswordHash ?? current.portalPasswordHash),
           updatedAt: new Date().toISOString(),
         };
 
@@ -739,7 +973,7 @@ async function startServer(): Promise<void> {
         res.status(outcome.status).json({ error: outcome.error });
         return;
       }
-      res.json({ teacher: outcome.teacher });
+      res.json({ teacher: toAdminTeacher(outcome.teacher) });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Could not update teacher.';
       res.status(500).json({ error: message });
@@ -763,6 +997,160 @@ async function startServer(): Promise<void> {
       res.json({ ok: true, id });
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Could not delete teacher.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.post('/api/teacher-auth/login', express.json({ limit: '16kb' }), async (req: Request, res: Response) => {
+    try {
+      const body = (req.body && typeof req.body === 'object' ? req.body : {}) as {
+        slug?: unknown;
+        username?: unknown;
+        password?: unknown;
+      };
+      const rawSlug = typeof body.slug === 'string' ? body.slug.trim().toLowerCase() : '';
+      const rawUsername = normalizePortalUsername(body.username);
+      const password = typeof body.password === 'string' ? body.password : '';
+
+      if (!rawUsername || !password) {
+        res.status(400).json({ error: 'Please enter your teacher username and password.' });
+        return;
+      }
+
+      const teachers = await readTeachers();
+      let matched: TeacherRecord | undefined;
+      if (rawSlug) {
+        const normSlug = normalizeTeacherSlug(rawSlug);
+        matched = normSlug ? teachers.find((t) => t.slug.toLowerCase() === normSlug) : undefined;
+        if (
+          matched &&
+          matched.portalUsername.toLowerCase() !== rawUsername &&
+          matched.slug.toLowerCase() !== rawUsername
+        ) {
+          matched = undefined;
+        }
+      } else {
+        matched = teachers.find(
+          (t) => t.portalUsername.toLowerCase() === rawUsername || t.slug.toLowerCase() === rawUsername
+        );
+      }
+
+      if (!matched) {
+        res.status(401).json({ error: 'Invalid teacher username or password.' });
+        return;
+      }
+      if (!matched.isActive) {
+        res.status(403).json({ error: 'This teacher portal is currently inactive. Contact the PaperFlow Main Admin.' });
+        return;
+      }
+      if (!matched.portalPasswordSalt || !matched.portalPasswordHash) {
+        res.status(401).json({
+          error: 'No login password has been set for this teacher yet. Ask Main Admin to set a password.',
+        });
+        return;
+      }
+
+      const candidateHash = hashPasswordScrypt(password, matched.portalPasswordSalt);
+      const expectedHash = Buffer.from(matched.portalPasswordHash, 'hex');
+      if (candidateHash.length !== expectedHash.length || !crypto.timingSafeEqual(candidateHash, expectedHash)) {
+        res.status(401).json({ error: 'Invalid teacher username or password.' });
+        return;
+      }
+
+      res.json({
+        token: issueTeacherToken(matched),
+        role: 'teacher_admin',
+        teacher: toAdminTeacher(matched),
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Teacher sign in failed.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.get('/api/teacher-auth/me', async (req: Request, res: Response) => {
+    try {
+      const authHeader = req.headers.authorization || '';
+      const match = authHeader.match(/^Bearer\s+(.+)$/i);
+      const token = match ? match[1].trim() : '';
+      const claims = token ? verifyTeacherToken(token) : null;
+      if (!claims) {
+        res.status(401).json({ error: 'Teacher session required.' });
+        return;
+      }
+      const teachers = await readTeachers();
+      const teacher = teachers.find((t) => t.id === claims.teacherId);
+      if (!teacher || !teacher.isActive) {
+        res.status(403).json({ error: 'Teacher portal is inactive or no longer exists.' });
+        return;
+      }
+      res.json({ teacher: toAdminTeacher(teacher) });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Could not verify teacher session.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.post('/api/inquiries', express.json({ limit: '32kb' }), async (req: Request, res: Response) => {
+    try {
+      const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+      const name = cleanTeacherField(body.name, 120);
+      const subject = cleanTeacherField(body.subject, 120);
+      const instituteName = cleanTeacherField(body.instituteName, 140);
+      const phone = cleanTeacherField(body.phone, 40);
+      const rawPlan = cleanTeacherField(body.plan, 32);
+      const plan: OnboardingInquiryRecord['plan'] =
+        rawPlan === 'Starter' || rawPlan === 'Pro' || rawPlan === 'Institute' ? rawPlan : 'Starter';
+      const message = cleanTeacherField(body.message, 600);
+
+      if (name.length < 2) {
+        res.status(400).json({ error: 'Please enter your name or teacher title.' });
+        return;
+      }
+      const phoneDigits = phone.replace(/\D+/g, '');
+      if (phoneDigits.length < 7 || phoneDigits.length > 15) {
+        res.status(400).json({ error: 'Please enter a valid Sri Lankan phone or WhatsApp number.' });
+        return;
+      }
+
+      const record: OnboardingInquiryRecord = {
+        id: `inq-${crypto.randomBytes(6).toString('hex')}`,
+        name,
+        subject,
+        instituteName,
+        phone,
+        plan,
+        message,
+        createdAt: new Date().toISOString(),
+      };
+
+      await withInquiriesLock(async () => {
+        const current = await readInquiries();
+        current.unshift(record);
+        await writeInquiries(current.slice(0, 500));
+      });
+
+      res.status(201).json({
+        ok: true,
+        inquiry: {
+          id: record.id,
+          name: record.name,
+          plan: record.plan,
+          createdAt: record.createdAt,
+        },
+      });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Could not submit inquiry.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.get('/api/inquiries', requireSuperAdmin, async (_req: Request, res: Response) => {
+    try {
+      const inquiries = await readInquiries();
+      res.json({ inquiries });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Could not load inquiries.';
       res.status(500).json({ error: message });
     }
   });

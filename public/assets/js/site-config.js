@@ -179,7 +179,59 @@
     return SITE_CONFIG;
   }
 
+  /* ========================================================================
+     EDITABLE PRICING PACKAGES (Change placeholder LKR prices & features here)
+     ======================================================================== */
+  var PAPERFLOW_PRICING_PLANS = [
+    {
+      id: 'Starter',
+      name: 'Starter',
+      priceLkr: 'LKR 4,900',
+      period: '/ month',
+      audience: 'For individual school & tuition teachers',
+      popular: false,
+      features: [
+        'Dedicated /t/your-name teacher page & portal',
+        'Up to 150 active students',
+        'Timed MCQ papers & PDF exam workflows',
+        'Automatic marks & student result history'
+      ],
+      ctaLabel: 'Select Starter'
+    },
+    {
+      id: 'Pro',
+      name: 'Pro',
+      priceLkr: 'LKR 9,900',
+      period: '/ month',
+      audience: 'Most popular for A/L & O/L tuition classes',
+      popular: true,
+      features: [
+        'Everything in Starter + custom logo & theme colors',
+        'Up to 600 active students & CSV bulk import',
+        'Automatic district, island & institute rankings',
+        'Branded PNG rank cards & PDF result exports'
+      ],
+      ctaLabel: 'Select Pro'
+    },
+    {
+      id: 'Institute',
+      name: 'Institute',
+      priceLkr: 'LKR 24,500',
+      period: '/ month',
+      audience: 'For multi-teacher tuition institutes & schools',
+      popular: false,
+      features: [
+        'Unlimited teachers with separate branded portals',
+        'Central Main Admin console to manage all educators',
+        'Multi-batch & branch student management',
+        'Backup tools & priority WhatsApp onboarding'
+      ],
+      ctaLabel: 'Select Institute'
+    }
+  ];
+
   global.SITE_CONFIG = SITE_CONFIG;
+  global.PAPERFLOW_PRICING_PLANS = PAPERFLOW_PRICING_PLANS;
   global.applyPaperFlowTeacherTheme = applyThemeColors;
   global.applyPaperFlowTeacherConfig = applyPaperFlowTeacherConfig;
 })(window);

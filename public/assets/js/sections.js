@@ -22,6 +22,7 @@
       },
       links: {
         signIn: fpLinks.signIn || '/portal/index.html',
+        teacherSignIn: fpLinks.teacherSignIn || '/portal/index.html?login=teacher',
         classModules: fpLinks.classModules || '/portal/index.html?section=modules',
         onlineExams: fpLinks.onlineExams || '/portal/index.html?section=exams',
         studentPortal: fpLinks.studentPortal || '/portal/index.html?section=portal',
@@ -167,7 +168,8 @@
 
       trigger.addEventListener('click', function () {
         var isAlreadyOpen = item.classList.contains('is-open');
-        faqItems.forEach(function (other) {
+        var groupContainer = item.closest('.pf-saas-faq-list, .faq-list') || document;
+        groupContainer.querySelectorAll('.faq-item').forEach(function (other) {
           other.classList.remove('is-open');
           var otherBtn = other.querySelector('.faq-trigger');
           if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
