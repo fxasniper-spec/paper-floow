@@ -1,5 +1,5 @@
 /* ==========================================================================
-   සලිදු මදුක්‍රිශාන් — Landing Sections Below Hero (Inherits theme.css Tokens)
+   PAPERFLOW — Landing Sections Below Hero (Inherits theme.css Tokens)
    ========================================================================== */
 
 /* Shared Section Rhythm & Typography */
@@ -252,22 +252,25 @@
 }
 
 .about-photo {
-  height: 110%;
+  height: 96%;
   width: auto;
-  max-width: none;
+  max-width: 92%;
   display: block;
   margin-bottom: 0;
-  transform: translateX(-27%);
-  -webkit-clip-path: url(#teacher-sticker-clip);
-  clip-path: url(#teacher-sticker-clip);
+  object-fit: contain;
+  object-position: bottom center;
+  border-radius: 24px 24px 0 0;
   filter: drop-shadow(0 18px 30px rgba(30, 60, 40, 0.18));
 }
 
 .about-photo.is-fallback {
-  height: 100%;
+  height: 94%;
+  width: auto;
+  max-width: 90%;
   transform: none;
   -webkit-clip-path: none;
   clip-path: none;
+  object-fit: contain;
   border-radius: 24px 24px 0 0;
 }
 
@@ -1283,8 +1286,8 @@
   }
 
   .about-photo {
-    height: 110%;
-    transform: translateX(-27%);
+    height: 94%;
+    transform: none;
   }
 
   .about-accent-pill {

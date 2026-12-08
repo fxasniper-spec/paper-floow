@@ -1,5 +1,5 @@
 /* =====================================================================
-   SALIDU MADUKRISHAN — RANKING PNG & CSV EXPORTER
+   PAPERFLOW — RANKING PNG & CSV EXPORTER
    - Single Long 1080px WhatsApp PNG + Excel-safe UTF-8 CSV
    - Stepped 3-column podium with tie-safe badges, avatars, crown/medals
    - Pastel institute chips + legend, institute rank column, progress bars,
@@ -16,18 +16,18 @@
    * Inherits brand defaults from window.SITE_CONFIG (public/assets/js/site-config.js).
    */
   window.RANKING_TEMPLATE_CONFIG = {
-    subjectHeading: siteCfg.subject || 'උසස් පෙළ සිංහල',
-    teacherName: siteCfg.teacherName || 'සලිදු මදුක්‍රිශාන්',
-    teacherQualification: siteCfg.tagline || 'පරපුරක් එතෙර කළ විශ්වාසය',
-    teacherPhotoUrl: siteCfg.heroCutoutPhoto || '/assets/aistudio/WhatsApp_Image_2026-12-06_at_11.15.39_AM_bcab8cde.jpeg',
-    fallbackPhotoUrl: siteCfg.portalPhoto || '/assets/aistudio/WhatsApp_Image_2026-12-06_at_11.15.26_AM_620c924f.jpeg',
-    logoUrl: '', // Optional small emblem URL
-    monogramLeft: siteCfg.monogramLeft || 'ස',
+    subjectHeading: siteCfg.subject || 'Online Examinations',
+    teacherName: siteCfg.teacherName || 'PaperFlow',
+    teacherQualification: siteCfg.tagline || 'Online Classes & Examinations',
+    teacherPhotoUrl: siteCfg.heroCutoutPhoto || '/assets/teacher-placeholder.svg',
+    fallbackPhotoUrl: siteCfg.portalPhoto || '/assets/teacher-placeholder.svg',
+    logoUrl: siteCfg.logoUrl || '',
+    monogramLeft: siteCfg.monogramLeft || 'P',
     monogramRight: siteCfg.monogramRight != null ? siteCfg.monogramRight : '',
     websiteUrl: siteCfg.websiteUrl || '',
     resultsUrl: '',
-    whatsappNumber: siteCfg.phoneIntl || '+94 71 954 8350',
-    congratsText: 'සියලුම සිසුන්ට උණුසුම් සුබපැතුම්!',
+    whatsappNumber: siteCfg.phoneIntl || '',
+    congratsText: 'Congratulations to all top performers!',
     colors: {
       creamBg: themeCfg.cream || '#FBF7EC',
       creamSoft: themeCfg.paper || '#FFFDF7',
@@ -59,6 +59,27 @@
     showInstituteLegend: true,
     showQrCode: true,
     showCongratsLine: true
+  };
+
+  window.__paperflowSyncRankingTemplate = function () {
+    var s = window.SITE_CONFIG || {};
+    var t = s.theme || {};
+    var tpl = window.RANKING_TEMPLATE_CONFIG;
+    if (!tpl) return;
+    tpl.subjectHeading = s.subject || 'Online Examinations';
+    tpl.teacherName = s.teacherName || 'PaperFlow';
+    tpl.teacherQualification = s.tagline || 'Online Classes & Examinations';
+    tpl.teacherPhotoUrl = s.heroCutoutPhoto || '/assets/teacher-placeholder.svg';
+    tpl.fallbackPhotoUrl = s.portalPhoto || '/assets/teacher-placeholder.svg';
+    tpl.logoUrl = s.logoUrl || '';
+    tpl.monogramLeft = s.monogramLeft || 'P';
+    tpl.monogramRight = s.monogramRight != null ? s.monogramRight : '';
+    tpl.whatsappNumber = s.phoneIntl || '';
+    if (tpl.colors) {
+      tpl.colors.yellow = t.gold || tpl.colors.yellow;
+      tpl.colors.green = t.green700 || tpl.colors.green;
+      tpl.colors.navy = t.green900 || tpl.colors.navy;
+    }
   };
 
   var FONT_UI = "'Plus Jakarta Sans','Noto Sans Sinhala',sans-serif";
@@ -436,12 +457,12 @@
 
         /* Right Hero Visual: Configurable monogram letter + Bottom-anchored Teacher Cutout */
         '<div style="width:' + (isPng ? '310px' : '252px') + ';height:' + h + 'px;flex-shrink:0;position:relative;overflow:visible;">' +
-          '<div style="position:absolute;left:-4px;top:6px;font-family:\'Noto Serif Sinhala\',\'Noto Sans Sinhala\',sans-serif;font-weight:800;font-size:' + letterBSize + 'px;line-height:0.86;color:' + c.yellow + ';opacity:0.28;z-index:1;user-select:none;">' + esc(cfg.monogramLeft || 'ස') + '</div>' +
+          '<div style="position:absolute;left:-4px;top:6px;font-family:\'Noto Serif Sinhala\',\'Noto Sans Sinhala\',sans-serif;font-weight:800;font-size:' + letterBSize + 'px;line-height:0.86;color:' + c.yellow + ';opacity:0.28;z-index:1;user-select:none;">' + esc(cfg.monogramLeft || 'P') + '</div>' +
           (cfg.monogramRight
             ? '<div style="position:absolute;right:0px;top:24px;font-family:\'Noto Serif Sinhala\',\'Noto Sans Sinhala\',sans-serif;font-weight:800;font-size:' + letterSSize + 'px;line-height:0.86;color:' + c.green + ';opacity:0.22;z-index:1;user-select:none;">' + esc(cfg.monogramRight) + '</div>'
             : '') +
           (teacherImgUrl
-            ? '<img src="' + esc(teacherImgUrl) + '" alt="' + esc(cfg.teacherName || 'සලිදු මදුක්‍රිශාන්') + '" style="position:absolute;bottom:-12px;right:' + (isPng ? '22px' : '16px') + ';height:' + photoH + 'px;width:auto;max-width:' + (isPng ? '250px' : '212px') + ';object-fit:contain;z-index:2;" />'
+            ? '<img src="' + esc(teacherImgUrl) + '" alt="' + esc(cfg.teacherName || 'PaperFlow Educator') + '" style="position:absolute;bottom:-12px;right:' + (isPng ? '22px' : '16px') + ';height:' + photoH + 'px;width:auto;max-width:' + (isPng ? '250px' : '212px') + ';object-fit:contain;z-index:2;" />'
             : '') +
         '</div>' +
       '</div>'

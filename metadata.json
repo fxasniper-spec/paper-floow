@@ -1,6 +1,6 @@
 {
-  "name": "සලිදු මදුක්‍රිශාන් | උසස් පෙළ සිංහල මාර්ගගත විභාග ද්වාරය",
-  "description": "සලිදු මදුක්‍රිශාන් උසස් පෙළ සිංහල මාර්ගගත පන්ති, බහුවරණ සහ PDF විභාග ද්වාරය.",
+  "name": "PaperFlow | Multi-Tenant Online Examination Platform",
+  "description": "PaperFlow multi-tenant SaaS platform for Sri Lankan teachers and tuition institutes featuring online MCQ & PDF exams, rankings, and analytics.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

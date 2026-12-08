@@ -1,5 +1,5 @@
 /* =====================================================================
-   SALIDU MADUKRISHAN — COMPLETE RANKING SYSTEM
+   PAPERFLOW — COMPLETE RANKING SYSTEM
    Supports:
    1. Single-exam rankings for BOTH MCQ (papers/results) & PDF (pdf_exams/pdf_attempts)
    2. Combined Ranking Groups across multiple sittings & mixed exam types
@@ -408,9 +408,9 @@
       'Shashikala Rajapaksa'
     ];
     var institutes = [
-      { name: 'ගුරුමණ්ඩල', district: 'Colombo' },
-      { name: 'Znergy', district: 'Kandy' },
-      { name: 'මාර්ගගත පන්ති', district: 'Gampaha' }
+      { name: 'Central Academy', district: 'Colombo' },
+      { name: 'Metro Institute', district: 'Kandy' },
+      { name: 'Online Classes', district: 'Gampaha' }
     ];
     // Intentional tie at 95 (ranks: 1, 2, 2, 4)
     var scores = [98, 95, 95, 92, 90, 89, 88, 86, 85, 84, 83, 82, 81, 80, 79, 78, 76, 75, 74, 72, 71, 70, 68, 66, 65, 63, 61, 59, 56, 54];
@@ -1586,9 +1586,9 @@
   function renderResultSheetHtml(snap, visibleRows) {
     var cfg = window.RANKING_TEMPLATE_CONFIG || {};
     var siteCfg = window.SITE_CONFIG || {};
-    var subject = cfg.subjectHeading || siteCfg.subject || 'උසස් පෙළ සිංහල';
-    var teacher = cfg.teacherName || siteCfg.teacherName || 'සලිදු මදුක්‍රිශාන්';
-    var phone = cfg.whatsappNumber || siteCfg.phoneIntl || '+94 71 954 8350';
+    var subject = cfg.subjectHeading || siteCfg.subject || 'Online Examinations';
+    var teacher = cfg.teacherName || siteCfg.teacherName || 'PaperFlow';
+    var phone = cfg.whatsappNumber || siteCfg.phoneIntl || '';
     var filterLabel = buildFilterLabel();
     var todayLabel = fmtDateShort(new Date());
     var instMeta = computeScreenInstituteMeta(visibleRows);
@@ -1764,9 +1764,9 @@
     var rows = visibleRows || [];
     var cfg = window.RANKING_TEMPLATE_CONFIG || {};
     var siteCfg = window.SITE_CONFIG || {};
-    var subject = cfg.subjectHeading || siteCfg.subject || 'උසස් පෙළ සිංහල';
-    var teacher = cfg.teacherName || siteCfg.teacherName || 'සලිදු මදුක්‍රිශාන්';
-    var phone = cfg.whatsappNumber || siteCfg.phoneIntl || '+94 71 954 8350';
+    var subject = cfg.subjectHeading || siteCfg.subject || 'Online Examinations';
+    var teacher = cfg.teacherName || siteCfg.teacherName || 'PaperFlow';
+    var phone = cfg.whatsappNumber || siteCfg.phoneIntl || '';
     var filterLabel = buildFilterLabel();
     var todayLabel = fmtDateShort(new Date());
     var instMeta = computeScreenInstituteMeta(rows);

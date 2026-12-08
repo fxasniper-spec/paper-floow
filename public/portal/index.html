@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>සලිදු මදුක්‍රිශාන් | මාර්ගගත විභාග ද්වාරය (Online Exam Portal)</title>
-  <meta name="description" content="උසස් පෙළ සිංහල — සලිදු මදුක්‍රිශාන් | Online MCQ &amp; PDF Examination Portal for G.C.E. A/L Sinhala Students" />
-  <meta property="og:title" content="සලිදු මදුක්‍රිශාන් | මාර්ගගත විභාග ද්වාරය" />
-  <meta property="og:description" content="උසස් පෙළ සිංහල — සලිදු මදුක්‍රිශාන් | Online MCQ &amp; PDF Examination Portal" />
+  <title>PaperFlow | Online Examination Portal</title>
+  <meta name="description" content="PaperFlow — Multi-Tenant Online MCQ &amp; PDF Examination Portal for Sri Lankan Teachers and Tuition Institutes" />
+  <meta property="og:title" content="PaperFlow | Online Examination Portal" />
+  <meta property="og:description" content="PaperFlow — Online MCQ &amp; PDF Examination Portal" />
   <meta property="og:type" content="website" />
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231F3D2B'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23C9953A' font-family='Noto Sans Sinhala, sans-serif' font-size='36' font-weight='800'%3E%E0%B7%83%3C/text%3E%3C/svg%3E" />
+  <link id="pf-portal-favicon" rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231F3D2B'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='%23C9953A' font-family='Noto Sans Sinhala, sans-serif' font-size='36' font-weight='800'%3EP%3C/text%3E%3C/svg%3E" />
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons CDN -->
@@ -93,7 +93,7 @@
     }
 
     /* =========================================================================
-       SALIDU MADUKRISHAN PORTAL DESIGN SYSTEM — WARM CREAM, FOREST GREEN & GOLD
+       PAPERFLOW PORTAL DESIGN SYSTEM — WARM CREAM, FOREST GREEN & GOLD
        Cream: #FBF7EC | Cream-2: #F3EEDC | Paper: #FFFDF7
        Forest Green: #1F3D2B | Mid Green: #2F5A40 | Sage: #5B7355 | Soft Green: #E4EBDD
        Gold: #C9953A | Gold Soft: #F1E2BE | Text: #1F2A24 | Muted: #6B7568
@@ -309,12 +309,12 @@
     /* ==========================================================================
        1. I18N TRANSLATIONS (ENGLISH & SINHALA)
        ========================================================================== */
-    const TEACHER_PHOTO_SRC = (window.SITE_CONFIG && window.SITE_CONFIG.portalPhoto) || "/assets/aistudio/WhatsApp_Image_2026-12-06_at_11.15.26_AM_620c924f.jpeg";
+    const TEACHER_PHOTO_SRC = (window.SITE_CONFIG && window.SITE_CONFIG.portalPhoto) || "/assets/teacher-placeholder.svg";
 
     const TRANSLATIONS = {
       en: {
-        appName: "Salidu Madukrishan",
-        tagline: "G.C.E. A/L Sinhala Online MCQ & PDF Exam Portal",
+        appName: "PaperFlow",
+        tagline: "Online MCQ & PDF Examination Portal",
         // Landing Page Translations
         navFeatures: "Features",
         navHowItWorks: "How It Works",
@@ -323,7 +323,7 @@
         studentLoginBtn: "Student Login",
         registerBtn: "Register",
         backToHome: "Back to Home",
-        heroBadge: "Salidu Madukrishan • G.C.E. A/L Sinhala Online Exam Portal",
+        heroBadge: "PaperFlow • Online Examination Portal",
         heroTitle: "Master Your Exams with Smart Online MCQ & PDF Practice.",
         heroSubtitle: "Study structured lessons, attempt timed MCQ and PDF exams, receive instant results, and track your batch progress.",
         ctaStudentPortal: "Enter Student Portal",
@@ -335,7 +335,7 @@
         statsAutoGrading: "Automated Grading",
         featuresBadge: "Platform Capabilities",
         featuresTitle: "Everything You Need to Practise and Excel",
-        featuresSubtitle: "A focused G.C.E. A/L Sinhala learning and examination portal for students and educators.",
+        featuresSubtitle: "A focused online learning and examination portal for Sri Lankan students and educators.",
         feat1Title: "Timed Online Exam Runner",
         feat1Desc: "Distraction-free exam hall with live countdown timer, question navigator palette, review flagging, and automatic timeout submission.",
         feat2Title: "Paper Builder & Question Bank",
@@ -432,8 +432,8 @@
         saveSettings: "Save Settings"
       },
       si: {
-        appName: "සලිදු මදුක්‍රිශාන්",
-        tagline: "උසස් පෙළ සිංහල — මාර්ගගත විභාග සහ ප්‍රතිඵල කළමනාකරණ පද්ධතිය",
+        appName: "PaperFlow",
+        tagline: "මාර්ගගත විභාග සහ ප්‍රතිඵල කළමනාකරණ පද්ධතිය",
         // Landing Page Translations (Sinhala)
         navFeatures: "විශේෂාංග",
         navHowItWorks: "ක්‍රියාත්මක වන ආකාරය",
@@ -558,7 +558,7 @@
     const STORAGE_KEY = 'classpro_v1_state';
     const AVAILABLE_BATCHES = []; // filled dynamically from the exam_years table (no fixed list)
 
-    const DEFAULT_DATA = { settings: { instituteName: (window.SITE_CONFIG && window.SITE_CONFIG.brandShort) || "සලිදු මදුක්‍රිශාන්", academicYear: "2027–2028 A/L", defaultPassMark: 50, contactEmail: "Add teacher contact email in Settings" }, users: [], papers: [], results: [] };
+    const DEFAULT_DATA = { settings: { instituteName: (window.SITE_CONFIG && window.SITE_CONFIG.brandShort) || "PaperFlow", academicYear: "2027–2028 A/L", defaultPassMark: 50, contactEmail: "Add teacher contact email in Settings" }, users: [], papers: [], results: [] };
 
     /* ==========================================================================
        3. GLOBAL APPLICATION STATE
@@ -826,7 +826,7 @@
       if (typeof window.getManagedInstitutes === 'function') {
         window.getManagedInstitutes().forEach(addInst);
       } else {
-        ((window.SITE_CONFIG && Array.isArray(window.SITE_CONFIG.institutes)) ? [...window.SITE_CONFIG.institutes, 'Online'] : ['ගුරුමණ්ඩල', 'Znergy', 'Online']).forEach(addInst);
+        ((window.SITE_CONFIG && Array.isArray(window.SITE_CONFIG.institutes)) ? [...window.SITE_CONFIG.institutes, 'Online'] : ['Central Academy', 'Metro Institute', 'Online']).forEach(addInst);
       }
       (selectedTargets || []).forEach(tok => {
         const p = parseExamTargetToken(tok);
@@ -997,23 +997,29 @@
        4. SHARED UI COMPONENTS (Brand Emblem, Toasts, Confirm Dialog & Modals)
        ========================================================================== */
     function renderDefaultBrandSvg(size = 40) {
-      const mono = (window.SITE_CONFIG && window.SITE_CONFIG.monogramLeft) || 'ස';
+      const siteCfg = window.SITE_CONFIG || {};
+      const themeCfg = siteCfg.theme || {};
+      const mono = escHtml(siteCfg.monogramLeft || 'P');
+      const primary = /^#[0-9a-fA-F]{6}$/.test(themeCfg.green900 || '') ? themeCfg.green900 : '#1F3D2B';
+      const accent = /^#[0-9a-fA-F]{6}$/.test(themeCfg.gold || '') ? themeCfg.gold : '#C9953A';
       return `
         <svg width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" class="shrink-0">
-          <rect width="48" height="48" rx="12" fill="#1F3D2B" />
-          <rect x="2" y="2" width="44" height="44" rx="10" stroke="#C9953A" stroke-opacity="0.45" stroke-width="1.5" />
-          <text x="24" y="26" dominant-baseline="central" text-anchor="middle" fill="#C9953A" font-family="'Noto Sans Sinhala', sans-serif" font-size="25" font-weight="800">${mono}</text>
+          <rect width="48" height="48" rx="12" fill="${primary}" />
+          <rect x="2" y="2" width="44" height="44" rx="10" stroke="${accent}" stroke-opacity="0.45" stroke-width="1.5" />
+          <text x="24" y="26" dominant-baseline="central" text-anchor="middle" fill="${accent}" font-family="'Noto Sans Sinhala', sans-serif" font-size="25" font-weight="800">${mono}</text>
         </svg>
       `;
     }
 
     function getBrandEmblem(size = 40) {
       const cfg = (typeof getLandingConfig === 'function') ? getLandingConfig() : {};
-      const logoSrc = (typeof sanitizeImageSrc === 'function') ? sanitizeImageSrc(cfg.logoUrl) : '';
+      const siteLogo = (window.SITE_CONFIG && window.SITE_CONFIG.logoUrl) || '';
+      const logoSrc = (typeof sanitizeImageSrc === 'function') ? sanitizeImageSrc(siteLogo || cfg.logoUrl) : '';
+      const brandAlt = (window.SITE_CONFIG && window.SITE_CONFIG.teacherName) || 'PaperFlow';
       if (logoSrc) {
         return `
           <span class="inline-flex shrink-0 items-center justify-center">
-            <img src="${escHtml(logoSrc)}" alt="සලිදු මදුක්‍රිශාන් Logo" width="${size}" height="${size}" style="width:${size}px;height:${size}px;" class="rounded-xl object-contain bg-white border border-[#1F3D2B]/12" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');" />
+            <img src="${escHtml(logoSrc)}" alt="${escHtml(brandAlt)} Logo" width="${size}" height="${size}" style="width:${size}px;height:${size}px;" class="rounded-xl object-contain bg-white border border-[#1F3D2B]/12" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.classList.remove('hidden');" />
             <span class="hidden shrink-0">${renderDefaultBrandSvg(size)}</span>
           </span>
         `;
@@ -1202,7 +1208,8 @@
 
     function openLandingView() {
       state.mobileLandingMenuOpen = false;
-      window.location.href = '../index.html';
+      const slug = window.__paperflowTeacherSlug || '';
+      window.location.href = slug ? ('/t/' + encodeURIComponent(slug)) : '/';
     }
 
     function scrollToSection(sectionId) {
@@ -1220,21 +1227,21 @@
       showHeroPhoto: true,
       showAboutPhoto: true,
 
-      heroEyebrow: 'උසස් පෙළ සිංහල · Online Classes & Exam Portal',
+      heroEyebrow: 'PaperFlow · Online Classes & Exam Portal',
       heroTitlePrefix: 'Master Your Exam.',
       heroTitleHighlight: 'Build Your Future.',
       heroSubtitle: 'Combine structured conceptual lessons with timed online MCQ and PDF examinations built for consistent academic excellence.',
-      heroTeacherSubtext: 'උසස් පෙළ සිංහල ආචාර්ය',
+      heroTeacherSubtext: 'Online Educator',
       heroTeacherBadge: 'Online Classes & Exams',
       showHeroStats: true,
       showHeroSideCards: true,
 
       showAboutSection: true,
-      teacherName: 'සලිදු මදුක්‍රිශාන්',
-      teacherSubtitle: 'උසස් පෙළ සිංහල · 2027 & 2028 G.C.E. A/L',
-      teacherBio: 'උසස් පෙළ සිංහල විෂය සඳහා පරපුරක් එතෙර කළ විශ්වාසය සමඟින් ව්‍යාකරණ, කාව්‍ය, නවකතා, නාට්‍ය සහ රචනා විචාර ක්‍රමවත්ව හා පැහැදිලිව උගන්වනු ලැබේ.',
-      teacherPhone: '+94 71 954 8350',
-      showTeacherPhone: true,
+      teacherName: 'PaperFlow Educator',
+      teacherSubtitle: 'Online Classes · Timed MCQ & PDF Exams',
+      teacherBio: 'Structured online lessons, timed MCQ papers, PDF examinations, and instant student ranking reports powered by PaperFlow.',
+      teacherPhone: '',
+      showTeacherPhone: false,
       teacherCards: [
         {
           id: 'credAcademic',
@@ -1367,8 +1374,8 @@
       socialFacebookUrl: '',
       socialYoutubeVisible: false,
       socialYoutubeUrl: '',
-      socialWhatsappVisible: true,
-      socialWhatsappUrl: 'https://wa.me/94719548350'
+      socialWhatsappVisible: false,
+      socialWhatsappUrl: ''
     };
 
     function cloneDefaultLanding() {
@@ -1726,7 +1733,7 @@
       const hasHeroPhoto = cfg.showHeroPhoto !== false;
       const hasHeroMedia = hasHeroPhoto || cfg.showHeroSideCards;
       const hasAboutMedia = (cfg.showAboutPhoto !== false) || (cfg.showTeacherPhone && !!cfg.teacherPhone);
-      const instituteName = (state.data && state.data.settings && state.data.settings.instituteName) || ((window.SITE_CONFIG && window.SITE_CONFIG.brandShort) || 'සලිදු මදුක්‍රිශාන්');
+      const instituteName = (state.data && state.data.settings && state.data.settings.instituteName) || ((window.SITE_CONFIG && window.SITE_CONFIG.brandShort) || 'PaperFlow');
       const contactEmail = (state.data && state.data.settings && state.data.settings.contactEmail) || '';
       const phoneDisplay = cfg.teacherPhone || '';
       const telHref = 'tel:' + String(phoneDisplay).replace(/[^+\d]/g, '');
@@ -1862,15 +1869,15 @@
                     ${hasHeroPhoto ? `
                       <div class="${cfg.showHeroSideCards ? 'sm:col-span-7' : 'max-w-md mx-auto w-full'}">
                         <div class="teacher-portrait-frame">
-                          <img src="${escHtml(teacherPhotoSrc)}" alt="${escHtml(cfg.teacherName || 'සලිදු මදුක්‍රිශාන්')} Portrait" class="h-[360px] sm:h-[400px]" onerror="if(this.src.indexOf('${TEACHER_PHOTO_SRC}')===-1){this.src='${TEACHER_PHOTO_SRC}';}else{this.style.display='none'; this.nextElementSibling.classList.remove('hidden');}" />
+                          <img src="${escHtml(teacherPhotoSrc)}" alt="${escHtml(cfg.teacherName || 'PaperFlow Educator')} Portrait" class="h-[360px] sm:h-[400px]" onerror="if(this.src.indexOf('${TEACHER_PHOTO_SRC}')===-1){this.src='${TEACHER_PHOTO_SRC}';}else{this.style.display='none'; this.nextElementSibling.classList.remove('hidden');}" />
                           <div class="hidden h-[360px] sm:h-[400px] rounded-[14px] bg-[#FBF7EC] flex flex-col items-center justify-center text-center p-6">
-                            <div class="w-16 h-16 rounded-2xl bg-[#1F3D2B] text-[#FBF7EC] font-extrabold text-xl flex items-center justify-center mb-3">ස</div>
-                            <div class="font-extrabold text-[#1F2A24]">${escHtml(cfg.teacherName || 'සලිදු මදුක්‍රිශාන්')}</div>
-                            <div class="text-xs text-[#6B7568] mt-1">උසස් පෙළ සිංහල</div>
+                            <div class="w-16 h-16 rounded-2xl bg-[#1F3D2B] text-[#FBF7EC] font-extrabold text-xl flex items-center justify-center mb-3">${escHtml((window.SITE_CONFIG && window.SITE_CONFIG.monogramLeft) || 'P')}</div>
+                            <div class="font-extrabold text-[#1F2A24]">${escHtml(cfg.teacherName || 'PaperFlow Educator')}</div>
+                            <div class="text-xs text-[#6B7568] mt-1">${escHtml((window.SITE_CONFIG && window.SITE_CONFIG.subject) || 'Online Examination Portal')}</div>
                           </div>
                           <div class="mt-3 px-2 pb-1 flex items-center justify-between gap-2">
                             <div>
-                              <div class="text-sm font-extrabold text-[#1F2A24]">${escHtml(cfg.teacherName || 'සලිදු මදුක්‍රිශාන්')}</div>
+                              <div class="text-sm font-extrabold text-[#1F2A24]">${escHtml(cfg.teacherName || 'PaperFlow Educator')}</div>
                               ${cfg.heroTeacherSubtext ? `<div class="text-xs text-[#6B7568]">${escHtml(cfg.heroTeacherSubtext)}</div>` : ''}
                             </div>
                             ${cfg.heroTeacherBadge ? `<span class="px-2.5 py-1 rounded-lg bg-[#F3EEDC] text-[#2F5A40] text-[11px] font-bold">${escHtml(cfg.heroTeacherBadge)}</span>` : ''}
@@ -1927,7 +1934,7 @@
                   <div class="lg:col-span-4 space-y-4">
                     ${cfg.showAboutPhoto !== false ? `
                       <div class="teacher-portrait-frame max-w-sm mx-auto lg:mx-0">
-                        <img src="${escHtml(teacherPhotoSrc)}" alt="${escHtml(cfg.teacherName || 'සලිදු මදුක්‍රිශාන්')} Portrait" class="h-[340px]" loading="lazy" onerror="if(this.src.indexOf('${TEACHER_PHOTO_SRC}')===-1){this.src='${TEACHER_PHOTO_SRC}';}" />
+                        <img src="${escHtml(teacherPhotoSrc)}" alt="${escHtml(cfg.teacherName || 'PaperFlow Educator')} Portrait" class="h-[340px]" loading="lazy" onerror="if(this.src.indexOf('${TEACHER_PHOTO_SRC}')===-1){this.src='${TEACHER_PHOTO_SRC}';}" />
                       </div>
                     ` : ''}
                     ${cfg.showTeacherPhone && phoneDisplay ? `
@@ -2358,27 +2365,40 @@
        ========================================================================== */
     function renderAuthScreen() {
       const isReg = false; // Student accounts are created only by the Admin.
-      const brandTitle = (state.data && state.data.settings && state.data.settings.instituteName) || ((window.SITE_CONFIG && window.SITE_CONFIG.brandShort) || 'සලිදු මදුක්‍රිශාන්');
-      const authPhone = (typeof getLandingConfig === 'function' && getLandingConfig().teacherPhone) || '';
+      const activeTeacher = window.__paperflowActiveTeacher || null;
+      const teacherErr = window.__paperflowTeacherError || '';
+      const siteCfg = window.SITE_CONFIG || {};
+      const brandTitle = (activeTeacher && activeTeacher.name)
+        || (state.data && state.data.settings && state.data.settings.instituteName)
+        || siteCfg.brandShort
+        || 'PaperFlow';
+      const brandSub = activeTeacher
+        ? ((activeTeacher.subject ? activeTeacher.subject + ' · ' : '') + (activeTeacher.instituteName || 'PaperFlow'))
+        : (siteCfg.subject || 'PaperFlow · Online Examination Portal');
+      const heroHeadline = (activeTeacher && activeTeacher.heroHeadline)
+        || 'Sign in to attempt timed MCQ & PDF online examinations.';
+      const authPhone = (activeTeacher && activeTeacher.phone)
+        || (typeof getLandingConfig === 'function' && getLandingConfig().teacherPhone)
+        || '';
       const authTelHref = authPhone ? ('tel:' + String(authPhone).replace(/[^+\d]/g, '')) : '';
       return `
         <div class="min-h-screen grid lg:grid-cols-12 bg-[#FBF7EC]">
-          <!-- Left Academic Brand Panel (Deep Forest Green #1F3D2B) -->
+          <!-- Left Academic Brand Panel -->
           <div class="hidden lg:flex lg:col-span-6 bg-[#1F3D2B] text-[#FBF7EC] p-12 flex-col justify-between relative overflow-hidden">
             <div class="relative z-10 flex items-center justify-between gap-3.5">
               <button type="button" onclick="openLandingView()" class="flex items-center gap-3.5 cursor-pointer text-left">
                 ${getBrandEmblem(46)}
                 <div>
                   <h1 class="text-2xl font-extrabold tracking-tight text-[#FBF7EC]">${escHtml(brandTitle)}</h1>
-                  <p class="text-xs text-[#F1E2BE] font-medium">උසස් පෙළ සිංහල · Online Examination Portal</p>
+                  <p class="text-xs text-[#F1E2BE] font-medium">${escHtml(brandSub)}</p>
                 </div>
               </button>
             </div>
 
             <div class="relative z-10 space-y-6 max-w-md">
-              <div class="text-xs font-bold uppercase tracking-[0.18em] text-[#C9953A]">Secure Examination Access</div>
+              <div class="text-xs font-bold uppercase tracking-[0.18em] text-[#C9953A]">${activeTeacher ? escHtml(activeTeacher.instituteName || 'PaperFlow Portal') : 'PaperFlow Examination Access'}</div>
               <h2 class="text-3xl font-extrabold leading-tight text-[#FBF7EC]">
-                Sign in to attempt timed MCQ &amp; PDF online examinations.
+                ${escHtml(heroHeadline)}
               </h2>
               <div class="space-y-3 text-sm text-[#FBF7EC]/85">
                 <div class="flex items-center gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-[#C9953A] shrink-0"></i> Verified Student ID &amp; batch-assigned papers</div>
@@ -2389,34 +2409,47 @@
 
             <div class="relative z-10 flex items-center justify-between text-xs text-[#FBF7EC]/75 border-t border-[#FBF7EC]/15 pt-6">
               <span>© ${new Date().getFullYear()} ${escHtml(brandTitle)}</span>
-              <span>Bilingual EN / සිංහල Ready</span>
+              <span>Powered by PaperFlow</span>
             </div>
           </div>
 
           <!-- Right Login Form -->
           <div class="lg:col-span-6 flex flex-col justify-center items-center p-6 sm:p-12 relative bg-[#FBF7EC]">
-            <!-- Top Back to Home & Language Switcher -->
-            <div class="absolute top-6 left-6 right-6 flex items-center justify-between">
+            <!-- Top Back to Home, Main Admin & Language Switcher -->
+            <div class="absolute top-6 left-6 right-6 flex flex-wrap items-center justify-between gap-2">
               <button type="button" onclick="openLandingView()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#1F3D2B]/12 hover:border-[#C9953A] text-xs font-bold text-[#1F2A24] shadow-sm transition">
                 <i data-lucide="arrow-left" class="w-3.5 h-3.5 text-[#2F5A40]"></i> ${t('backToHome')}
               </button>
 
-              <div class="flex items-center gap-1.5 bg-white border border-[#1F3D2B]/12 rounded-xl p-1 shadow-sm">
-                <button type="button" onclick="setLanguage('en')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${state.lang === 'en' ? 'bg-[#1F3D2B] text-[#FBF7EC]' : 'text-[#6B7568] hover:text-[#1F2A24]'}">
-                  English
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="window.__paperflowOpenMainAdmin && window.__paperflowOpenMainAdmin()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white border border-[#1F3D2B]/20 hover:border-[#C9953A] text-xs font-bold text-[#1F3D2B] shadow-sm transition">
+                  <i data-lucide="shield-check" class="w-3.5 h-3.5 text-[#C9953A]"></i>
+                  <span>Main Admin</span>
                 </button>
-                <button type="button" onclick="setLanguage('si')" class="px-3 py-1.5 rounded-lg text-xs font-bold transition ${state.lang === 'si' ? 'bg-[#1F3D2B] text-[#FBF7EC]' : 'text-[#6B7568] hover:text-[#1F2A24]'}">
-                  සිංහල
-                </button>
+                <div class="flex items-center gap-1 bg-white border border-[#1F3D2B]/12 rounded-xl p-1 shadow-sm">
+                  <button type="button" onclick="setLanguage('en')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${state.lang === 'en' ? 'bg-[#1F3D2B] text-[#FBF7EC]' : 'text-[#6B7568] hover:text-[#1F2A24]'}">
+                    English
+                  </button>
+                  <button type="button" onclick="setLanguage('si')" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition ${state.lang === 'si' ? 'bg-[#1F3D2B] text-[#FBF7EC]' : 'text-[#6B7568] hover:text-[#1F2A24]'}">
+                    සිංහල
+                  </button>
+                </div>
               </div>
             </div>
 
-            <div class="w-full max-w-md mt-12 sm:mt-0">
+            <div class="w-full max-w-md mt-16 sm:mt-8">
               <!-- Mobile Logo -->
-              <button type="button" onclick="openLandingView()" class="flex lg:hidden items-center gap-3 mb-8 mx-auto cursor-pointer">
+              <button type="button" onclick="openLandingView()" class="flex lg:hidden items-center gap-3 mb-6 mx-auto cursor-pointer">
                 ${getBrandEmblem(42)}
                 <span class="text-2xl font-extrabold text-[#1F2A24]">${escHtml(brandTitle)}</span>
               </button>
+
+              ${teacherErr ? `
+                <div class="mb-4 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-800 space-y-2 shadow-sm">
+                  <div class="font-extrabold flex items-center gap-1.5"><i data-lucide="alert-triangle" class="w-4 h-4 shrink-0"></i><span>${escHtml(teacherErr)}</span></div>
+                  <a href="/" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-rose-700 text-white font-bold hover:bg-rose-800 transition">Back to PaperFlow Home</a>
+                </div>
+              ` : ''}
 
               <div class="bg-white rounded-2xl shadow-lg border border-[#1F3D2B]/12 p-8">
                 <div class="mb-6">
@@ -2424,53 +2457,32 @@
                     ${isReg ? t('registerTitle') : t('loginTitle')}
                   </h3>
                   <p class="text-sm text-[#6B7568] mt-1">
-                    ${t('loginSubtitle')}
+                    ${activeTeacher ? escHtml(activeTeacher.name + ' · ' + activeTeacher.instituteName) : t('loginSubtitle')}
                   </p>
                 </div>
 
-                ${isReg ? `
-                  <form onsubmit="handleRegister(event)" class="space-y-4">
-                    <div>
-                      <label class="block text-xs font-bold uppercase tracking-wider text-[#1F2A24] mb-1.5">${t('fullNameLabel')}</label>
-                      <input type="text" id="reg-name" required placeholder="e.g. කවිඳු පෙරේරා" class="w-full px-4 py-3 rounded-xl border border-[#1F3D2B]/12 outline-none text-sm transition" />
-                    </div>
-                    <div>
-                      <label class="block text-xs font-bold uppercase tracking-wider text-[#1F2A24] mb-1.5">${t('emailLabel')}</label>
-                      <input type="email" id="reg-email" required placeholder="kavindu@student.edu" class="w-full px-4 py-3 rounded-xl border border-[#1F3D2B]/12 outline-none text-sm transition" />
-                    </div>
-                    <div>
-                      <label class="block text-xs font-bold uppercase tracking-wider text-[#1F2A24] mb-1.5">${t('batchLabel')}</label>
-                      <select id="reg-batch" class="w-full px-4 py-3 rounded-xl border border-[#1F3D2B]/12 outline-none text-sm bg-white transition">
-                        ${AVAILABLE_BATCHES.map(b => `<option value="${b}">${b}</option>`).join('')}
-                      </select>
-                    </div>
-                    <div>
-                      <label class="block text-xs font-bold uppercase tracking-wider text-[#1F2A24] mb-1.5">${t('passwordLabel')}</label>
-                      <input type="password" id="reg-password" required placeholder="••••••••" class="w-full px-4 py-3 rounded-xl border border-[#1F3D2B]/12 outline-none text-sm transition" />
-                    </div>
-                    <button type="submit" class="w-full py-3.5 px-4 bg-[#1F3D2B] hover:bg-[#2F5A40] text-[#FBF7EC] font-bold rounded-xl transition flex items-center justify-center gap-2 text-sm">
-                      <i data-lucide="user-plus" class="w-4 h-4"></i> ${t('createAccountBtn')}
-                    </button>
-                  </form>
-                ` : `
-                  <form onsubmit="handleLogin(event)" class="space-y-4">
-                    <div>
-                      <label class="block text-xs font-bold uppercase tracking-wider text-[#1F2A24] mb-1.5">Student ID or Admin Email</label>
-                      <input type="text" id="student-id" required autocomplete="username" placeholder="e.g. SM28001  (Admin: your email)" class="w-full px-4 py-3 rounded-xl border border-[#1F3D2B]/12 outline-none text-sm transition" />
-                    </div>
-                    <div>
-                      <label class="block text-xs font-bold uppercase tracking-wider text-[#1F2A24] mb-1.5">${t('passwordLabel')}</label>
-                      <input type="password" id="login-password" required placeholder="Birthday (YYYYMMDD) or assigned password" class="w-full px-4 py-3 rounded-xl border border-[#1F3D2B]/12 outline-none text-sm transition" />
-                      <p class="text-[11px] text-[#6B7568] mt-1.5">Students: default login password is your Birthday in <span class="font-mono font-semibold text-[#1F2A24]">YYYYMMDD</span> digits without hyphens (e.g. <span class="font-mono">20070118</span>).</p>
-                    </div>
-                    <button type="submit" id="login-submit-btn" class="w-full py-3.5 px-4 bg-[#1F3D2B] hover:bg-[#2F5A40] disabled:opacity-60 text-[#FBF7EC] font-bold rounded-xl transition flex items-center justify-center gap-2 text-sm">
-                      <i data-lucide="log-in" class="w-4 h-4"></i> <span>${t('signInBtn')}</span>
-                    </button>
-                  </form>
-                `}
+                <form onsubmit="handleLogin(event)" class="space-y-4">
+                  <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-[#1F2A24] mb-1.5">Student ID or Admin Email</label>
+                    <input type="text" id="student-id" required autocomplete="username" placeholder="e.g. PF28001  (Admin: your email)" class="w-full px-4 py-3 rounded-xl border border-[#1F3D2B]/12 outline-none text-sm transition" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-[#1F2A24] mb-1.5">${t('passwordLabel')}</label>
+                    <input type="password" id="login-password" required placeholder="Birthday (YYYYMMDD) or assigned password" class="w-full px-4 py-3 rounded-xl border border-[#1F3D2B]/12 outline-none text-sm transition" />
+                    <p class="text-[11px] text-[#6B7568] mt-1.5">Students: default login password is your Birthday in <span class="font-mono font-semibold text-[#1F2A24]">YYYYMMDD</span> digits without hyphens (e.g. <span class="font-mono">20070118</span>).</p>
+                  </div>
+                  <button type="submit" id="login-submit-btn" class="w-full py-3.5 px-4 bg-[#1F3D2B] hover:bg-[#2F5A40] disabled:opacity-60 text-[#FBF7EC] font-bold rounded-xl transition flex items-center justify-center gap-2 text-sm">
+                    <i data-lucide="log-in" class="w-4 h-4"></i> <span>${t('signInBtn')}</span>
+                  </button>
+                </form>
 
-                <div class="mt-5 text-center text-xs text-[#6B7568]">
-                  Student accounts are created by the Admin. ${authPhone ? `Contact <a href="${escHtml(authTelHref)}" class="font-bold text-[#2F5A40] hover:underline">${escHtml(authPhone)}</a> if you need an account.` : 'Contact සලිදු මදුක්‍රිශාන් class administration if you need an account.'}
+                <div class="mt-5 text-center text-xs text-[#6B7568] space-y-2">
+                  <div>
+                    Student accounts are created by your Teacher Admin. ${authPhone ? `Contact <a href="${escHtml(authTelHref)}" class="font-bold text-[#2F5A40] hover:underline">${escHtml(authPhone)}</a> if you need an account.` : 'Contact your class administration if you need an account.'}
+                  </div>
+                  <div class="pt-2 border-t border-[#1F3D2B]/10">
+                    Platform owner? <button type="button" onclick="window.__paperflowOpenMainAdmin && window.__paperflowOpenMainAdmin()" class="font-bold text-[#1F3D2B] hover:underline">Open PaperFlow Main Admin Console</button>
+                  </div>
                 </div>
 
               </div>
@@ -2551,7 +2563,7 @@
       saveData();
       state.currentUser = newStudent;
       state.activeRoute = 'dashboard';
-      showToast("Registration successful! Welcome to the සලිදු මදුක්‍රිශාන් Exam Portal.");
+      showToast("Registration successful! Welcome to the PaperFlow Exam Portal.");
       render();
     }
 
@@ -2578,6 +2590,9 @@
       state.mobileSidebarOpen = false;
       state.editingPaperId = null;
       state.viewingResultId = null;
+      if (typeof window.__paperflowClearSuperAdmin === 'function') {
+        window.__paperflowClearSuperAdmin();
+      }
       render();
     }
 
@@ -2660,7 +2675,7 @@
                 <div class="flex items-center gap-3 min-w-0">
                   ${getBrandEmblem(38)}
                   <div class="min-w-0">
-                    <div class="font-extrabold text-white tracking-tight text-base truncate">${escHtml((state.data && state.data.settings && state.data.settings.instituteName) || ((window.SITE_CONFIG && window.SITE_CONFIG.brandShort) || 'සලිදු මදුක්‍රිශාන්'))}</div>
+                    <div class="font-extrabold text-white tracking-tight text-base truncate">${escHtml((window.__paperflowActiveTeacher && window.__paperflowActiveTeacher.name) || (state.data && state.data.settings && state.data.settings.instituteName) || ((window.SITE_CONFIG && window.SITE_CONFIG.brandShort) || 'PaperFlow'))}</div>
                     <div class="text-[11px] text-[#F1E2BE] font-semibold uppercase tracking-wider">
                       ${isAdmin ? 'Admin Console' : 'Student Portal'}
                     </div>
@@ -3176,9 +3191,9 @@
         return;
       }
       const siteCfg = window.SITE_CONFIG || {};
-      const subject = siteCfg.subject || 'උසස් පෙළ සිංහල';
-      const teacher = siteCfg.teacherName || 'සලිදු මදුක්‍රිශාන්';
-      const phone = siteCfg.phoneIntl || '+94 71 954 8350';
+      const subject = siteCfg.subject || 'Online Examinations';
+      const teacher = siteCfg.teacherName || 'PaperFlow';
+      const phone = siteCfg.phoneIntl || '';
       const portalTitle = (state.data && state.data.settings && state.data.settings.instituteName) || (subject + ' · ' + teacher);
       const todayLabel = new Date().toLocaleDateString('en-CA');
       const fontSi = "'Noto Sans Sinhala','Plus Jakarta Sans',sans-serif";
@@ -5666,7 +5681,7 @@
                 </div>
                 <div>
                   <label class="block text-xs font-bold uppercase text-[#6B7568] mb-1.5">Exam Controller / Contact Email</label>
-                  <input type="text" id="set-email" value="${escHtml(s.contactEmail || '')}" placeholder="e.g. contact@salidusinhala.lk" class="w-full px-4 py-2.5 rounded-xl border border-[#1F3D2B]/12 text-sm outline-none focus:border-[#C9953A]" />
+                  <input type="text" id="set-email" value="${escHtml(s.contactEmail || '')}" placeholder="e.g. contact@paperflow.lk" class="w-full px-4 py-2.5 rounded-xl border border-[#1F3D2B]/12 text-sm outline-none focus:border-[#C9953A]" />
                   <p class="text-[11px] text-[#6B7568] mt-1">Placeholder text is automatically hidden on the public website until you enter a real email.</p>
                 </div>
               </div>
@@ -6145,7 +6160,7 @@
                       <input type="checkbox" id="lp-showClassLocation" ${cfg.showClassLocation ? 'checked' : ''} class="w-4 h-4 accent-[#2F5A40] rounded cursor-pointer" />
                       <span>Show Physical Class Location in Footer</span>
                     </label>
-                    <input type="text" id="lp-classLocation" value="${escHtml(cfg.classLocation || '')}" placeholder="e.g. ගුරුමණ්ඩල · Znergy · Online Islandwide" class="w-full px-3.5 py-2.5 rounded-xl border border-[#1F3D2B]/12 text-sm outline-none focus:border-[#C9953A]" />
+                    <input type="text" id="lp-classLocation" value="${escHtml(cfg.classLocation || '')}" placeholder="e.g. Central Academy · Online Islandwide" class="w-full px-3.5 py-2.5 rounded-xl border border-[#1F3D2B]/12 text-sm outline-none focus:border-[#C9953A]" />
                   </div>
 
                   <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -6170,7 +6185,7 @@
                         <input type="checkbox" id="lp-socialWhatsappVisible" ${cfg.socialWhatsappVisible !== false ? 'checked' : ''} class="w-4 h-4 accent-[#2F5A40] rounded cursor-pointer" />
                         <span>Show WhatsApp Link</span>
                       </label>
-                      <input type="text" id="lp-socialWhatsappUrl" value="${escHtml(cfg.socialWhatsappUrl || '')}" placeholder="https://wa.me/94719548350 (or blank = phone)" class="w-full px-3 py-2 rounded-xl border border-[#1F3D2B]/12 text-xs outline-none focus:border-[#C9953A]" />
+                      <input type="text" id="lp-socialWhatsappUrl" value="${escHtml(cfg.socialWhatsappUrl || '')}" placeholder="https://wa.me/94700000000 (or blank = phone)" class="w-full px-3 py-2 rounded-xl border border-[#1F3D2B]/12 text-xs outline-none focus:border-[#C9953A]" />
                     </div>
                   </div>
                 </div>
@@ -7906,14 +7921,21 @@
         return;
       }
 
-      // 2. Active Fullscreen Exam Session -> ExamRunner
+      // 2. Main Admin (Super Admin) SaaS Console
+      if (state.currentUser.role === 'super_admin' && typeof window.__paperflowRenderMainAdminShell === 'function') {
+        root.innerHTML = window.__paperflowRenderMainAdminShell();
+        lucide.createIcons();
+        return;
+      }
+
+      // 3. Active Fullscreen Exam Session -> ExamRunner
       if (state.activeExam) {
         root.innerHTML = renderExamRunner();
         lucide.createIcons();
         return;
       }
 
-      // 3. Authenticated Portal Views inside AppShell
+      // 4. Authenticated Portal Views inside AppShell
       let pageHtml = '';
       if (state.currentUser.role === 'admin') {
         switch (state.activeRoute) {
@@ -8025,7 +8047,7 @@
   var SB_URL = SB_CFG.url || '';
   var SB_KEY = SB_CFG.publishableKey || '';
   var DEFAULT_SETTINGS = {
-    instituteName: (window.SITE_CONFIG && window.SITE_CONFIG.brandShort) || 'සලිදු මදුක්‍රිශාන්',
+    instituteName: (window.SITE_CONFIG && window.SITE_CONFIG.brandShort) || 'PaperFlow',
     academicYear: '2027\u20132028 A/L',
     defaultPassMark: 50,
     contactEmail: 'Add teacher contact email in Settings'
@@ -9518,7 +9540,7 @@
             '<div><label class="' + labelCls + '">Institute / Class</label>' +
               '<select id="stu-institute" onchange="handleStudentInstituteSelect(this)" class="' + inputCls + ' bg-white">' + instOpts + '</select>' +
               '<div id="stu-institute-new-wrap" class="hidden mt-2 flex gap-1.5">' +
-                '<input type="text" id="stu-institute-new-input" placeholder="New institute name (e.g. ගුරුමණ්ඩල)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#C9953A]" />' +
+                '<input type="text" id="stu-institute-new-input" placeholder="New institute name (e.g. Central Academy)" class="flex-1 px-3 py-2 rounded-xl border border-slate-200 text-xs outline-none focus:border-[#C9953A]" />' +
                 '<button type="button" onclick="confirmInlineNewInstitute()" class="px-3 py-2 rounded-xl bg-[#2F5A40] text-white text-xs font-bold">Add</button>' +
               '</div>' +
             '</div>' +
@@ -9984,6 +10006,9 @@
   });
 
   document.addEventListener('DOMContentLoaded', async function () {
+    if (window.__paperflowInitPromise) {
+      try { await window.__paperflowInitPromise; } catch (_) {}
+    }
     try {
       var s = await sb.auth.getSession();
       if (s.data && s.data.session) {
@@ -9994,7 +10019,13 @@
       console.error(err);
     }
     await loadPublic();
-    if (!state.currentUser) render();
+    if (!state.currentUser) {
+      render();
+      if (window.__paperflowRequestedSuperAdmin && typeof window.__paperflowOpenMainAdmin === 'function') {
+        window.__paperflowRequestedSuperAdmin = false;
+        window.__paperflowOpenMainAdmin();
+      }
+    }
   });
 })();
 
@@ -10432,7 +10463,9 @@
   }
 
   function portalLoginUrl() {
-    return window.location.origin + window.location.pathname;
+    var base = window.location.origin + window.location.pathname;
+    var slug = window.__paperflowTeacherSlug || '';
+    return slug ? (base + '?teacher=' + encodeURIComponent(slug)) : base;
   }
 
   function buildLoginUrl(opts) {
@@ -10448,7 +10481,7 @@
     var bdayPin = birthday ? birthday.replace(/-/g, '') : '';
     var isBdayPin = !!(pin && bdayPin && pin === bdayPin);
 
-    var brandName = (typeof state !== 'undefined' && state.data && state.data.settings && state.data.settings.instituteName) || ((window.SITE_CONFIG && window.SITE_CONFIG.brandShort) || 'සලිදු මදුක්‍රිශාන්');
+    var brandName = (window.__paperflowActiveTeacher && window.__paperflowActiveTeacher.name) || (typeof state !== 'undefined' && state.data && state.data.settings && state.data.settings.instituteName) || ((window.SITE_CONFIG && window.SITE_CONFIG.brandShort) || 'PaperFlow');
     var lines;
     if (pin) {
       lines = [
@@ -10502,7 +10535,7 @@
       ? ('#' + o.rank + (o.totalParticipants ? ' / ' + o.totalParticipants : ''))
       : '—';
 
-    var brandName = (typeof state !== 'undefined' && state.data && state.data.settings && state.data.settings.instituteName) || ((window.SITE_CONFIG && window.SITE_CONFIG.brandShort) || 'සලිදු මදුක්‍රිශාන්');
+    var brandName = (window.__paperflowActiveTeacher && window.__paperflowActiveTeacher.name) || (typeof state !== 'undefined' && state.data && state.data.settings && state.data.settings.instituteName) || ((window.SITE_CONFIG && window.SITE_CONFIG.brandShort) || 'PaperFlow');
     var lines = [
       'ආයුබෝවන් ' + name + '! 📊',
       brandName + ' — විභාග ප්‍රතිඵලය',
@@ -10563,7 +10596,7 @@
   };
 
   /* ---------------- MANAGED INSTITUTES / CLASSES ---------------- */
-  var DEFAULT_INSTITUTES = (window.SITE_CONFIG && Array.isArray(window.SITE_CONFIG.institutes)) ? [...window.SITE_CONFIG.institutes, 'Online'] : ['ගුරුමණ්ඩල', 'Znergy', 'Online'];
+  var DEFAULT_INSTITUTES = (window.SITE_CONFIG && Array.isArray(window.SITE_CONFIG.institutes)) ? [...window.SITE_CONFIG.institutes, 'Online'] : ['Central Academy', 'Metro Institute', 'Online'];
   var editingInstituteName = null;
 
   function activeDataStore() {
@@ -10679,7 +10712,7 @@
     host.innerHTML =
       '<div class="space-y-4">' +
         '<form onsubmit="window.__addInstituteFromModal(event)" class="flex gap-2">' +
-          '<input type="text" id="new-institute-input" required placeholder="Enter Institute / Class name (e.g. ගුරුමණ්ඩල, Znergy, Online)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#C9953A]" />' +
+          '<input type="text" id="new-institute-input" required placeholder="Enter Institute / Class name (e.g. Central Academy, Online)" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#C9953A]" />' +
           '<button type="submit" class="px-4 py-2.5 rounded-xl bg-[#1F3D2B] hover:bg-[#2F5A40] text-[#FBF7EC] text-sm font-bold shadow-xs shrink-0">+ Add</button>' +
         '</form>' +
         '<div class="space-y-2 max-h-72 overflow-y-auto pr-1">' + rowsHtml + '</div>' +
@@ -11235,8 +11268,8 @@
     var yyNext2 = String(yr + 2).slice(-2);
     triggerCsvDownload('student-import-sample.csv', [
       ['full_name', 'birthday', 'exam_year', 'institute', 'district', 'student_id', 'password', 'status'],
-      ['Kasun Perera', '2007-05-14', yr + ' A/L', 'ගුරුමණ්ඩල', 'Colombo', '', '', 'Active'],
-      ['Nethmi Silva', '2007-11-23', (yr + 2) + ' A/L', 'Znergy', 'Gampaha', 'SM' + yyNext2 + '010', '', 'Active'],
+      ['Kasun Perera', '2007-05-14', yr + ' A/L', 'Central Academy', 'Colombo', '', '', 'Active'],
+      ['Nethmi Silva', '2007-11-23', (yr + 2) + ' A/L', 'Metro Institute', 'Gampaha', 'PF' + yyNext2 + '010', '', 'Active'],
       ['Kavindu Jayasinghe', '2008-03-08', (yr + 1) + ' A/L', 'Online', 'Kalutara', '', '', 'Active']
     ]);
     showToast('Sample CSV downloaded.', 'success');
@@ -11498,5 +11531,680 @@
 })();
 </script>
 <script src="/portal/pdf-exam-student.js?v=20261207s"></script>
+<script>
+/* =====================================================================
+   PAPERFLOW — PER-TEACHER THEME HYDRATOR & MAIN ADMIN (SUPER ADMIN) CONSOLE
+   ===================================================================== */
+(function () {
+  'use strict';
+
+  var superAdminToken = ''; // Held strictly in JS memory (never written to localStorage)
+  var superState = {
+    teachers: [],
+    loading: false,
+    search: '',
+    statusFilter: 'all', // 'all' | 'active' | 'inactive'
+    editingId: null,
+    slugManual: false
+  };
+
+  function isValidHex(val) {
+    return typeof val === 'string' && /^#[0-9a-fA-F]{6}$/.test(val.trim());
+  }
+
+  function shiftHex(hex, amount) {
+    if (!isValidHex(hex)) return hex;
+    var num = parseInt(hex.slice(1), 16);
+    var r = Math.max(0, Math.min(255, ((num >> 16) & 255) + amount));
+    var g = Math.max(0, Math.min(255, ((num >> 8) & 255) + amount));
+    var b = Math.max(0, Math.min(255, (num & 255) + amount));
+    return '#' + [r, g, b].map(function (c) { return c.toString(16).padStart(2, '0'); }).join('');
+  }
+
+  function sanitizeImg(url) {
+    if (typeof url !== 'string') return '/assets/teacher-placeholder.svg';
+    var trimmed = url.trim();
+    if (!trimmed || trimmed.indexOf('..') !== -1) return '/assets/teacher-placeholder.svg';
+    if (/^(https?:\/\/|\/assets\/)/i.test(trimmed)) return trimmed;
+    return '/assets/teacher-placeholder.svg';
+  }
+
+  function slugify(str) {
+    return String(str || '')
+      .toLowerCase()
+      .trim()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 40);
+  }
+
+  function updatePortalFavicon(letter, primaryColor, accentColor) {
+    var link = document.getElementById('pf-portal-favicon');
+    if (!link) return;
+    var safeLetter = String(letter || 'P').charAt(0).toUpperCase().replace(/[^A-Z0-9\u0D80-\u0DFF]/g, '') || 'P';
+    var p = encodeURIComponent(isValidHex(primaryColor) ? primaryColor.trim() : '#1F3D2B');
+    var a = encodeURIComponent(isValidHex(accentColor) ? accentColor.trim() : '#C9953A');
+    link.setAttribute(
+      'href',
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='" +
+        p +
+        "'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Noto Sans Sinhala, sans-serif' font-size='36' font-weight='800' fill='" +
+        a +
+        "'%3E" +
+        encodeURIComponent(safeLetter) +
+        '%3C/text%3E%3C/svg%3E'
+    );
+  }
+
+  function injectPortalTeacherTheme(primaryColor, accentColor) {
+    var primary = isValidHex(primaryColor) ? primaryColor.trim() : '#1F3D2B';
+    var primaryMid = shiftHex(primary, 22);
+    var accent = isValidHex(accentColor) ? accentColor.trim() : '#C9953A';
+    var styleId = 'paperflow-teacher-theme';
+    var el = document.getElementById(styleId);
+    if (!el) {
+      el = document.createElement('style');
+      el.id = styleId;
+      document.head.appendChild(el);
+    }
+    el.textContent =
+      ':root {\n' +
+      '  --cp-red: ' + primary + ';\n' +
+      '  --cp-navy: ' + primary + ';\n' +
+      '  --cp-red-dark: ' + primaryMid + ';\n' +
+      '  --cp-green: ' + primaryMid + ';\n' +
+      '  --cp-red-accent: ' + accent + ';\n' +
+      '}\n' +
+      '.bg-\\[\\#1F3D2B\\] { background-color: ' + primary + ' !important; }\n' +
+      '.text-\\[\\#1F3D2B\\] { color: ' + primary + ' !important; }\n' +
+      '.border-\\[\\#1F3D2B\\] { border-color: ' + primary + ' !important; }\n' +
+      '.bg-\\[\\#2F5A40\\] { background-color: ' + primaryMid + ' !important; }\n' +
+      '.text-\\[\\#2F5A40\\] { color: ' + primaryMid + ' !important; }\n' +
+      '.hover\\:bg-\\[\\#2F5A40\\]:hover { background-color: ' + primaryMid + ' !important; }\n' +
+      '.bg-\\[\\#C9953A\\] { background-color: ' + accent + ' !important; }\n' +
+      '.text-\\[\\#C9953A\\] { color: ' + accent + ' !important; }\n' +
+      '.border-\\[\\#C9953A\\] { border-color: ' + accent + ' !important; }\n';
+  }
+
+  async function initPortalTeacherContext() {
+    var params = new URLSearchParams(window.location.search);
+    var slug = (params.get('teacher') || '').trim().toLowerCase();
+    var mode = (params.get('mode') || '').trim().toLowerCase();
+    window.__paperflowTeacherSlug = slug;
+    window.__paperflowRequestedSuperAdmin = mode === 'super-admin';
+
+    if (!slug) return;
+
+    try {
+      var res = await fetch('/api/teachers/public?slug=' + encodeURIComponent(slug), { cache: 'no-store' });
+      if (res.ok) {
+        var data = await res.json();
+        if (data && data.teacher) {
+          var teacher = data.teacher;
+          window.__paperflowActiveTeacher = teacher;
+          window.__paperflowTeacherError = '';
+          if (typeof window.applyPaperFlowTeacherConfig === 'function') {
+            window.applyPaperFlowTeacherConfig(teacher);
+          }
+          injectPortalTeacherTheme(teacher.primaryColor, teacher.accentColor);
+          updatePortalFavicon(
+            (window.SITE_CONFIG && window.SITE_CONFIG.monogramLeft) || 'P',
+            teacher.primaryColor,
+            teacher.accentColor
+          );
+          if (typeof window.__paperflowSyncRankingTemplate === 'function') {
+            window.__paperflowSyncRankingTemplate();
+          }
+          document.title = teacher.name + ' | ' + (teacher.instituteName || 'PaperFlow');
+          if (typeof state !== 'undefined' && state.data && state.data.settings) {
+            state.data.settings.instituteName = teacher.name;
+          }
+          return;
+        }
+      }
+      window.__paperflowTeacherError = 'This teacher portal ("' + slug + '") is inactive or was not found.';
+    } catch (_) {
+      window.__paperflowTeacherError = 'Could not load teacher profile "' + slug + '".';
+    }
+  }
+
+  window.__paperflowInitPromise = initPortalTeacherContext();
+
+  window.__paperflowClearSuperAdmin = function () {
+    superAdminToken = '';
+    superState.teachers = [];
+    superState.loading = false;
+  };
+
+  async function apiSuperAdmin(url, options) {
+    var opts = Object.assign({ cache: 'no-store' }, options || {});
+    var headers = Object.assign({}, opts.headers || {});
+    if (superAdminToken) {
+      headers['Authorization'] = 'Bearer ' + superAdminToken;
+    }
+    if (opts.body && !headers['Content-Type']) {
+      headers['Content-Type'] = 'application/json';
+    }
+    opts.headers = headers;
+    var res = await fetch(url, opts);
+    var json = await res.json().catch(function () { return {}; });
+    if (!res.ok) {
+      var err = new Error((json && json.error) || ('Request failed (' + res.status + ')'));
+      err.status = res.status;
+      throw err;
+    }
+    return json;
+  }
+
+  async function loadMainAdminTeachers() {
+    superState.loading = true;
+    try {
+      var data = await apiSuperAdmin('/api/teachers');
+      superState.teachers = Array.isArray(data.teachers) ? data.teachers : [];
+    } catch (err) {
+      if (err && err.status === 401) {
+        window.__paperflowClearSuperAdmin();
+        if (typeof state !== 'undefined') state.currentUser = null;
+        showToast('Main Admin session expired. Please sign in again.', 'error');
+      } else {
+        showToast((err && err.message) || 'Failed to load teachers.', 'error');
+      }
+    } finally {
+      superState.loading = false;
+      if (typeof render === 'function') render();
+    }
+  }
+
+  window.__paperflowOpenMainAdmin = async function () {
+    if (superAdminToken && typeof state !== 'undefined') {
+      state.currentUser = { id: 'super-admin', name: 'PaperFlow Main Admin', role: 'super_admin' };
+      await loadMainAdminTeachers();
+      return;
+    }
+
+    var status = { claimed: true, envManaged: false };
+    try {
+      var res = await fetch('/api/super-admin/status', { cache: 'no-store' });
+      if (res.ok) status = await res.json();
+    } catch (_) {}
+
+    var needsClaim = !status.claimed && !status.envManaged;
+
+    openCustomModal(
+      '<div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-[#1F3D2B]/15">' +
+        '<div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">' +
+          '<div class="flex items-center gap-2.5">' +
+            '<div class="w-10 h-10 rounded-xl bg-[#1F3D2B] text-[#C9953A] flex items-center justify-center shrink-0">' +
+              '<i data-lucide="shield-check" class="w-5 h-5"></i>' +
+            '</div>' +
+            '<div>' +
+              '<h3 class="text-base font-extrabold text-[#1F2A24]">' + (needsClaim ? 'Claim Main Admin Account' : 'Main Admin Sign In') + '</h3>' +
+              '<p class="text-xs text-[#6B7568]">PaperFlow Platform Management</p>' +
+            '</div>' +
+          '</div>' +
+          '<button type="button" onclick="closeCustomModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100" aria-label="Close"><i data-lucide="x" class="w-5 h-5"></i></button>' +
+        '</div>' +
+        (needsClaim
+          ? '<form onsubmit="window.__paperflowSubmitMainAdminClaim(event)" class="space-y-4">' +
+              '<div class="rounded-xl bg-[#FBF7EC] border border-[#C9953A]/35 p-3 text-xs text-[#1F3D2B]">' +
+                'First-time setup: choose a strong password (at least 8 characters) to claim ownership of the PaperFlow Main Admin console.' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-xs font-bold uppercase text-[#6B7568] mb-1">New Main Admin Password</label>' +
+                '<input type="password" id="pf-claim-pw" required minlength="8" autocomplete="new-password" placeholder="Minimum 8 characters" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#C9953A]" />' +
+              '</div>' +
+              '<div>' +
+                '<label class="block text-xs font-bold uppercase text-[#6B7568] mb-1">Confirm Password</label>' +
+                '<input type="password" id="pf-claim-pw2" required minlength="8" autocomplete="new-password" placeholder="Re-enter password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#C9953A]" />' +
+              '</div>' +
+              '<div id="pf-sa-auth-err" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700"></div>' +
+              '<div class="flex justify-end gap-2 pt-2">' +
+                '<button type="button" onclick="closeCustomModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancel</button>' +
+                '<button type="submit" id="pf-sa-submit-btn" class="px-5 py-2.5 rounded-xl bg-[#1F3D2B] hover:bg-[#2F5A40] text-[#FBF7EC] text-xs font-extrabold">Claim &amp; Open Console</button>' +
+              '</div>' +
+            '</form>'
+          : '<form onsubmit="window.__paperflowSubmitMainAdminLogin(event)" class="space-y-4">' +
+              '<div>' +
+                '<label class="block text-xs font-bold uppercase text-[#6B7568] mb-1">Main Admin Password</label>' +
+                '<input type="password" id="pf-login-pw" required autocomplete="current-password" placeholder="Enter your Main Admin password" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#C9953A]" />' +
+              '</div>' +
+              '<div id="pf-sa-auth-err" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700"></div>' +
+              '<div class="flex justify-end gap-2 pt-2">' +
+                '<button type="button" onclick="closeCustomModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancel</button>' +
+                '<button type="submit" id="pf-sa-submit-btn" class="px-5 py-2.5 rounded-xl bg-[#1F3D2B] hover:bg-[#2F5A40] text-[#FBF7EC] text-xs font-extrabold">Sign In</button>' +
+              '</div>' +
+            '</form>') +
+      '</div>'
+    );
+  };
+
+  window.__paperflowSubmitMainAdminClaim = async function (e) {
+    e.preventDefault();
+    var pw1 = document.getElementById('pf-claim-pw').value;
+    var pw2 = document.getElementById('pf-claim-pw2').value;
+    var errEl = document.getElementById('pf-sa-auth-err');
+    var btn = document.getElementById('pf-sa-submit-btn');
+    if (pw1.length < 8) {
+      errEl.textContent = 'Password must be at least 8 characters.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+    if (pw1 !== pw2) {
+      errEl.textContent = 'Passwords do not match.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+    if (btn) btn.disabled = true;
+    try {
+      var res = await apiSuperAdmin('/api/super-admin/claim', {
+        method: 'POST',
+        body: JSON.stringify({ password: pw1 })
+      });
+      superAdminToken = res.token || '';
+      closeCustomModal();
+      state.currentUser = { id: 'super-admin', name: 'PaperFlow Main Admin', role: 'super_admin' };
+      showToast('Main Admin account claimed and signed in!');
+      await loadMainAdminTeachers();
+    } catch (err) {
+      errEl.textContent = (err && err.message) || 'Could not claim Main Admin password.';
+      errEl.classList.remove('hidden');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  window.__paperflowSubmitMainAdminLogin = async function (e) {
+    e.preventDefault();
+    var pw = document.getElementById('pf-login-pw').value;
+    var errEl = document.getElementById('pf-sa-auth-err');
+    var btn = document.getElementById('pf-sa-submit-btn');
+    if (btn) btn.disabled = true;
+    try {
+      var res = await apiSuperAdmin('/api/super-admin/login', {
+        method: 'POST',
+        body: JSON.stringify({ password: pw })
+      });
+      superAdminToken = res.token || '';
+      closeCustomModal();
+      state.currentUser = { id: 'super-admin', name: 'PaperFlow Main Admin', role: 'super_admin' };
+      showToast('Signed in as PaperFlow Main Admin.');
+      await loadMainAdminTeachers();
+    } catch (err) {
+      errEl.textContent = (err && err.message) || 'Invalid password.';
+      errEl.classList.remove('hidden');
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  window.__paperflowOpenTeacherFormModal = function (teacherId) {
+    var existing = teacherId
+      ? superState.teachers.find(function (t) { return t.id === teacherId; }) || null
+      : null;
+    superState.editingId = existing ? existing.id : null;
+    superState.slugManual = !!existing;
+
+    var pCol = existing && isValidHex(existing.primaryColor) ? existing.primaryColor : '#1F3D2B';
+    var aCol = existing && isValidHex(existing.accentColor) ? existing.accentColor : '#C9953A';
+    var inputCls = 'w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#C9953A]';
+    var labelCls = 'block text-xs font-bold uppercase text-slate-600 mb-1';
+
+    openCustomModal(
+      '<div class="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-100 max-h-[92vh] overflow-y-auto">' +
+        '<div class="flex items-center justify-between pb-3 border-b border-slate-100 mb-4">' +
+          '<div>' +
+            '<h3 class="text-lg font-extrabold text-slate-900">' + (existing ? 'Edit Teacher' : 'Add New Teacher') + '</h3>' +
+            '<p class="text-xs text-slate-500">Configure teacher details, unique URL slug, and custom theme colors.</p>' +
+          '</div>' +
+          '<button type="button" onclick="closeCustomModal()" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>' +
+        '</div>' +
+        '<form onsubmit="window.__paperflowSaveTeacherForm(event)" class="space-y-4">' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
+            '<div>' +
+              '<label class="' + labelCls + '">Teacher Name *</label>' +
+              '<input type="text" id="pf-t-name" required value="' + escAttr(existing ? existing.name : '') + '" oninput="window.__paperflowSyncSlugFromName(this.value)" placeholder="e.g. Nayal Fernando" class="' + inputCls + '" />' +
+            '</div>' +
+            '<div>' +
+              '<label class="' + labelCls + '">Unique URL Slug *</label>' +
+              '<input type="text" id="pf-t-slug" required value="' + escAttr(existing ? existing.slug : '') + '" oninput="window.__paperflowMarkSlugManual(this.value)" placeholder="e.g. nayal" class="' + inputCls + ' font-mono lowercase" />' +
+              '<p class="text-[11px] text-slate-500 mt-1">Page link: <span id="pf-t-slug-preview" class="font-mono font-bold text-[#1F3D2B]">/t/' + escHtml(existing ? existing.slug : 'slug') + '</span></p>' +
+            '</div>' +
+          '</div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
+            '<div>' +
+              '<label class="' + labelCls + '">Subject *</label>' +
+              '<input type="text" id="pf-t-subject" required value="' + escAttr(existing ? existing.subject : '') + '" placeholder="e.g. G.C.E. A/L Combined Maths" class="' + inputCls + '" />' +
+            '</div>' +
+            '<div>' +
+              '<label class="' + labelCls + '">Institute Name</label>' +
+              '<input type="text" id="pf-t-institute" value="' + escAttr(existing ? existing.instituteName : '') + '" placeholder="e.g. Apex Academy" class="' + inputCls + '" />' +
+            '</div>' +
+          '</div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
+            '<div>' +
+              '<label class="' + labelCls + '">Teacher Photo URL</label>' +
+              '<input type="text" id="pf-t-photo" value="' + escAttr(existing ? (existing.photoUrl || '') : '/assets/teacher-placeholder.svg') + '" placeholder="/assets/teacher-placeholder.svg or https://..." class="' + inputCls + '" />' +
+            '</div>' +
+            '<div>' +
+              '<label class="' + labelCls + '">Logo URL (optional)</label>' +
+              '<input type="text" id="pf-t-logo" value="' + escAttr(existing ? (existing.logoUrl || '') : '') + '" placeholder="https://..." class="' + inputCls + '" />' +
+            '</div>' +
+          '</div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
+            '<div>' +
+              '<label class="' + labelCls + '">Primary Color</label>' +
+              '<div class="flex items-center gap-2">' +
+                '<input type="color" id="pf-t-primary-pick" value="' + escAttr(pCol) + '" oninput="document.getElementById(\'pf-t-primary\').value=this.value;window.__paperflowUpdateModalSwatch();" class="w-11 h-10 p-1 rounded-lg border border-slate-200 cursor-pointer shrink-0" />' +
+                '<input type="text" id="pf-t-primary" value="' + escAttr(pCol) + '" oninput="if(/^#[0-9a-fA-F]{6}$/.test(this.value)){document.getElementById(\'pf-t-primary-pick\').value=this.value;window.__paperflowUpdateModalSwatch();}" class="' + inputCls + ' font-mono" />' +
+              '</div>' +
+            '</div>' +
+            '<div>' +
+              '<label class="' + labelCls + '">Accent Color</label>' +
+              '<div class="flex items-center gap-2">' +
+                '<input type="color" id="pf-t-accent-pick" value="' + escAttr(aCol) + '" oninput="document.getElementById(\'pf-t-accent\').value=this.value;window.__paperflowUpdateModalSwatch();" class="w-11 h-10 p-1 rounded-lg border border-slate-200 cursor-pointer shrink-0" />' +
+                '<input type="text" id="pf-t-accent" value="' + escAttr(aCol) + '" oninput="if(/^#[0-9a-fA-F]{6}$/.test(this.value)){document.getElementById(\'pf-t-accent-pick\').value=this.value;window.__paperflowUpdateModalSwatch();}" class="' + inputCls + ' font-mono" />' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+          '<div id="pf-t-theme-preview" class="rounded-xl p-3 flex items-center justify-between text-xs font-bold text-white" style="background:' + escAttr(pCol) + ';border-bottom:4px solid ' + escAttr(aCol) + ';">' +
+            '<span>Theme Color Preview</span>' +
+            '<span class="px-2.5 py-1 rounded-lg font-extrabold" style="background:' + escAttr(aCol) + ';color:#1F2A24;">Accent Button</span>' +
+          '</div>' +
+          '<div>' +
+            '<label class="' + labelCls + '">Hero Headline</label>' +
+            '<input type="text" id="pf-t-headline" value="' + escAttr(existing ? (existing.heroHeadline || '') : '') + '" placeholder="e.g. Master Combined Maths with Timed Online Papers" class="' + inputCls + '" />' +
+          '</div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">' +
+            '<div>' +
+              '<label class="' + labelCls + '">Hero Subtitle</label>' +
+              '<input type="text" id="pf-t-subtitle" value="' + escAttr(existing ? (existing.heroSubtitle || '') : '') + '" placeholder="e.g. 2027 & 2028 A/L Online Classes & Assessments" class="' + inputCls + '" />' +
+            '</div>' +
+            '<div>' +
+              '<label class="' + labelCls + '">Contact Phone (optional)</label>' +
+              '<input type="text" id="pf-t-phone" value="' + escAttr(existing ? (existing.phone || '') : '') + '" placeholder="e.g. 077 000 0000" class="' + inputCls + '" />' +
+            '</div>' +
+          '</div>' +
+          '<label class="inline-flex items-center gap-2 cursor-pointer text-xs font-bold text-slate-700">' +
+            '<input type="checkbox" id="pf-t-active" ' + (!existing || existing.isActive !== false ? 'checked' : '') + ' class="w-4 h-4 accent-[#1F3D2B] rounded" />' +
+            '<span>Active — teacher landing page and portal are publicly accessible</span>' +
+          '</label>' +
+          '<div id="pf-t-form-err" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3 py-2 text-xs font-semibold text-rose-700"></div>' +
+          '<div class="pt-3 flex justify-end gap-2.5 border-t border-slate-100">' +
+            '<button type="button" onclick="closeCustomModal()" class="px-4 py-2.5 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-100">Cancel</button>' +
+            '<button type="submit" id="pf-t-save-btn" class="px-5 py-2.5 rounded-xl bg-[#1F3D2B] hover:bg-[#2F5A40] text-[#FBF7EC] text-xs font-extrabold">' + (existing ? 'Save Changes' : 'Create Teacher') + '</button>' +
+          '</div>' +
+        '</form>' +
+      '</div>'
+    );
+  };
+
+  window.__paperflowSyncSlugFromName = function (nameVal) {
+    if (superState.slugManual) return;
+    var s = slugify(nameVal);
+    var slugEl = document.getElementById('pf-t-slug');
+    var prevEl = document.getElementById('pf-t-slug-preview');
+    if (slugEl) slugEl.value = s;
+    if (prevEl) prevEl.textContent = '/t/' + (s || 'slug');
+  };
+
+  window.__paperflowMarkSlugManual = function (slugVal) {
+    superState.slugManual = true;
+    var prevEl = document.getElementById('pf-t-slug-preview');
+    if (prevEl) prevEl.textContent = '/t/' + (slugify(slugVal) || 'slug');
+  };
+
+  window.__paperflowUpdateModalSwatch = function () {
+    var p = document.getElementById('pf-t-primary').value;
+    var a = document.getElementById('pf-t-accent').value;
+    var box = document.getElementById('pf-t-theme-preview');
+    if (!box) return;
+    if (isValidHex(p)) box.style.background = p;
+    if (isValidHex(a)) {
+      box.style.borderBottom = '4px solid ' + a;
+      var chip = box.querySelector('span:last-child');
+      if (chip) chip.style.background = a;
+    }
+  };
+
+  window.__paperflowSaveTeacherForm = async function (e) {
+    e.preventDefault();
+    var errEl = document.getElementById('pf-t-form-err');
+    var btn = document.getElementById('pf-t-save-btn');
+    var payload = {
+      name: document.getElementById('pf-t-name').value.trim(),
+      slug: document.getElementById('pf-t-slug').value.trim().toLowerCase(),
+      subject: document.getElementById('pf-t-subject').value.trim(),
+      instituteName: document.getElementById('pf-t-institute').value.trim(),
+      photoUrl: document.getElementById('pf-t-photo').value.trim() || '/assets/teacher-placeholder.svg',
+      logoUrl: document.getElementById('pf-t-logo').value.trim(),
+      primaryColor: document.getElementById('pf-t-primary').value.trim(),
+      accentColor: document.getElementById('pf-t-accent').value.trim(),
+      heroHeadline: document.getElementById('pf-t-headline').value.trim(),
+      heroSubtitle: document.getElementById('pf-t-subtitle').value.trim(),
+      phone: document.getElementById('pf-t-phone').value.trim(),
+      isActive: !!document.getElementById('pf-t-active').checked
+    };
+
+    if (btn) btn.disabled = true;
+    try {
+      if (superState.editingId) {
+        await apiSuperAdmin('/api/teachers/' + encodeURIComponent(superState.editingId), {
+          method: 'PATCH',
+          body: JSON.stringify(payload)
+        });
+        showToast('Teacher updated successfully!');
+      } else {
+        await apiSuperAdmin('/api/teachers', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        showToast('Teacher created successfully!');
+      }
+      closeCustomModal();
+      await loadMainAdminTeachers();
+    } catch (err) {
+      if (errEl) {
+        errEl.textContent = (err && err.message) || 'Could not save teacher.';
+        errEl.classList.remove('hidden');
+      }
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  };
+
+  window.__paperflowToggleTeacherActive = async function (teacherId, nextActive) {
+    try {
+      await apiSuperAdmin('/api/teachers/' + encodeURIComponent(teacherId), {
+        method: 'PATCH',
+        body: JSON.stringify({ isActive: !!nextActive })
+      });
+      showToast(nextActive ? 'Teacher activated!' : 'Teacher deactivated.');
+      await loadMainAdminTeachers();
+    } catch (err) {
+      showToast((err && err.message) || 'Failed to update teacher status.', 'error');
+    }
+  };
+
+  window.__paperflowDeleteTeacher = function (teacherId, teacherName) {
+    showConfirmDialog({
+      title: 'Delete Teacher',
+      message: 'Remove "' + teacherName + '" from PaperFlow? Their landing page URL will stop working.',
+      confirmText: 'Delete Teacher',
+      danger: true,
+      onConfirm: async function () {
+        try {
+          await apiSuperAdmin('/api/teachers/' + encodeURIComponent(teacherId), { method: 'DELETE' });
+          showToast('Teacher deleted.');
+          await loadMainAdminTeachers();
+        } catch (err) {
+          showToast((err && err.message) || 'Failed to delete teacher.', 'error');
+        }
+      }
+    });
+  };
+
+  window.__paperflowCopyTeacherUrl = async function (slug) {
+    var fullUrl = window.location.origin + '/t/' + encodeURIComponent(slug);
+    try {
+      await navigator.clipboard.writeText(fullUrl);
+      showToast('Copied ' + fullUrl);
+    } catch (_) {
+      showToast(fullUrl, 'info');
+    }
+  };
+
+  window.__paperflowSetSuperSearch = function (val) {
+    superState.search = String(val || '');
+    if (typeof render === 'function') render();
+    var inp = document.getElementById('pf-sa-search');
+    if (inp) {
+      inp.focus();
+      try { inp.setSelectionRange(inp.value.length, inp.value.length); } catch (_) {}
+    }
+  };
+
+  window.__paperflowSetSuperFilter = function (f) {
+    superState.statusFilter = f;
+    if (typeof render === 'function') render();
+  };
+
+  window.__paperflowRenderMainAdminShell = function () {
+    var all = superState.teachers || [];
+    var activeCount = all.filter(function (t) { return t.isActive !== false; }).length;
+    var inactiveCount = all.length - activeCount;
+    var q = superState.search.trim().toLowerCase();
+
+    var filtered = all.filter(function (t) {
+      if (superState.statusFilter === 'active' && t.isActive === false) return false;
+      if (superState.statusFilter === 'inactive' && t.isActive !== false) return false;
+      if (!q) return true;
+      return (
+        String(t.name || '').toLowerCase().indexOf(q) !== -1 ||
+        String(t.slug || '').toLowerCase().indexOf(q) !== -1 ||
+        String(t.subject || '').toLowerCase().indexOf(q) !== -1 ||
+        String(t.instituteName || '').toLowerCase().indexOf(q) !== -1
+      );
+    });
+
+    return (
+      '<div class="min-h-screen bg-[#FBF7EC] text-[#1F2A24]">' +
+        '<header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#1F3D2B]/12">' +
+          '<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">' +
+            '<div class="flex items-center gap-3">' +
+              renderDefaultBrandSvg(38) +
+              '<div>' +
+                '<div class="font-extrabold text-[#1F3D2B] text-base leading-tight">PaperFlow Main Admin</div>' +
+                '<div class="text-[11px] font-semibold text-[#6B7568]">Multi-Tenant Teacher Directory &amp; Branding</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center gap-2">' +
+              '<a href="/" class="px-3.5 py-2 rounded-xl bg-[#FBF7EC] border border-[#1F3D2B]/15 text-xs font-bold text-[#1F3D2B] hover:border-[#C9953A] transition">Platform Home</a>' +
+              '<button type="button" onclick="confirmLogout()" class="px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-rose-600 text-white text-xs font-bold inline-flex items-center gap-1.5 transition">' +
+                '<i data-lucide="log-out" class="w-3.5 h-3.5"></i><span>Sign Out</span>' +
+              '</button>' +
+            '</div>' +
+          '</div>' +
+        '</header>' +
+        '<main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">' +
+          '<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">' +
+            '<div>' +
+              '<h1 class="text-2xl font-extrabold text-[#1F3D2B]">Manage Teachers &amp; Institutes</h1>' +
+              '<p class="text-sm text-[#6B7568]">Add educators, assign unique <span class="font-mono font-bold">/t/&lt;slug&gt;</span> URLs, and customize each portal theme.</p>' +
+            '</div>' +
+            '<button type="button" onclick="window.__paperflowOpenTeacherFormModal(null)" class="px-5 py-3 rounded-xl bg-[#1F3D2B] hover:bg-[#2F5A40] text-[#FBF7EC] text-sm font-extrabold inline-flex items-center gap-2 shadow-sm transition shrink-0">' +
+              '<i data-lucide="plus" class="w-4 h-4"></i><span>Add Teacher</span>' +
+            '</button>' +
+          '</div>' +
+
+          '<div class="grid grid-cols-1 sm:grid-cols-3 gap-4">' +
+            '<div class="bg-white rounded-2xl p-5 border border-[#1F3D2B]/12 shadow-sm">' +
+              '<div class="text-xs font-bold uppercase text-[#6B7568]">Total Teachers</div>' +
+              '<div class="text-3xl font-extrabold text-[#1F3D2B] mt-1">' + all.length + '</div>' +
+            '</div>' +
+            '<div class="bg-white rounded-2xl p-5 border border-[#1F3D2B]/12 shadow-sm">' +
+              '<div class="text-xs font-bold uppercase text-[#6B7568]">Active Portals</div>' +
+              '<div class="text-3xl font-extrabold text-emerald-700 mt-1">' + activeCount + '</div>' +
+            '</div>' +
+            '<div class="bg-white rounded-2xl p-5 border border-[#1F3D2B]/12 shadow-sm">' +
+              '<div class="text-xs font-bold uppercase text-[#6B7568]">Inactive</div>' +
+              '<div class="text-3xl font-extrabold text-amber-700 mt-1">' + inactiveCount + '</div>' +
+            '</div>' +
+          '</div>' +
+
+          '<div class="bg-white rounded-2xl p-4 border border-[#1F3D2B]/12 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">' +
+            '<div class="relative flex-1">' +
+              '<input type="text" id="pf-sa-search" value="' + escAttr(superState.search) + '" oninput="window.__paperflowSetSuperSearch(this.value)" placeholder="Search by teacher name, slug, subject, or institute..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm outline-none focus:border-[#C9953A]" />' +
+            '</div>' +
+            '<div class="flex items-center gap-1.5">' +
+              ['all', 'active', 'inactive'].map(function (f) {
+                var active = superState.statusFilter === f;
+                var label = f === 'all' ? 'All' : (f === 'active' ? 'Active' : 'Inactive');
+                return '<button type="button" onclick="window.__paperflowSetSuperFilter(\'' + f + '\')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition ' + (active ? 'bg-[#1F3D2B] text-[#FBF7EC]' : 'bg-[#FBF7EC] text-[#1F2A24] hover:bg-[#F3EEDC]') + '">' + label + '</button>';
+              }).join('') +
+            '</div>' +
+          '</div>' +
+
+          (superState.loading
+            ? '<div class="bg-white rounded-2xl p-12 text-center border border-[#1F3D2B]/12 text-sm text-[#6B7568]">Loading teachers...</div>'
+            : filtered.length === 0
+              ? '<div class="bg-white rounded-2xl p-12 text-center border border-dashed border-[#1F3D2B]/20 space-y-3">' +
+                  '<div class="text-base font-extrabold text-[#1F3D2B]">No matching teachers found</div>' +
+                  '<p class="text-xs text-[#6B7568]">Adjust your search filter or click Add Teacher to create a new teacher page.</p>' +
+                '</div>'
+              : '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">' +
+                  filtered.map(function (t) {
+                    var p = isValidHex(t.primaryColor) ? t.primaryColor : '#1F3D2B';
+                    var a = isValidHex(t.accentColor) ? t.accentColor : '#C9953A';
+                    var active = t.isActive !== false;
+                    var photo = sanitizeImg(t.photoUrl);
+                    var slug = String(t.slug || '').toLowerCase();
+                    return (
+                      '<article class="bg-white rounded-2xl border border-[#1F3D2B]/12 shadow-sm overflow-hidden flex flex-col">' +
+                        '<div class="h-2 w-full" style="background:linear-gradient(90deg,' + escAttr(p) + ' 0%,' + escAttr(a) + ' 100%);"></div>' +
+                        '<div class="p-5 flex-1 flex flex-col gap-3.5">' +
+                          '<div class="flex items-start justify-between gap-3">' +
+                            '<div class="flex items-center gap-3 min-w-0">' +
+                              '<img src="' + escAttr(photo) + '" alt="' + escAttr(t.name) + '" class="w-12 h-12 rounded-xl object-cover bg-[#FBF7EC] border border-slate-200 shrink-0" onerror="this.onerror=null;this.src=\'/assets/teacher-placeholder.svg\';" />' +
+                              '<div class="min-w-0">' +
+                                '<h3 class="font-extrabold text-[#1F2A24] text-base truncate">' + escHtml(t.name) + '</h3>' +
+                                '<div class="text-xs font-semibold text-[#6B7568] truncate">' + escHtml(t.subject) + '</div>' +
+                              '</div>' +
+                            '</div>' +
+                            '<span class="px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 ' + (active ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-amber-50 text-amber-700 border border-amber-200') + '">' + (active ? 'Active' : 'Inactive') + '</span>' +
+                          '</div>' +
+
+                          '<div class="flex flex-wrap items-center gap-2 text-xs">' +
+                            '<span class="px-2.5 py-1 rounded-lg bg-[#FBF7EC] border border-[#1F3D2B]/12 font-bold text-[#1F3D2B]">' + escHtml(t.instituteName || 'PaperFlow Academy') + '</span>' +
+                            '<button type="button" onclick="window.__paperflowCopyTeacherUrl(\'' + escAttr(slug) + '\')" title="Copy landing page URL" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 font-mono text-[11px] font-bold text-slate-700 inline-flex items-center gap-1">/t/' + escHtml(slug) + ' <i data-lucide="copy" class="w-3 h-3"></i></button>' +
+                          '</div>' +
+
+                          '<div class="flex items-center gap-2 text-[11px] text-[#6B7568]">' +
+                            '<span class="inline-flex items-center gap-1"><span class="w-3.5 h-3.5 rounded-full border border-black/15" style="background:' + escAttr(p) + '"></span>' + escHtml(p) + '</span>' +
+                            '<span class="inline-flex items-center gap-1"><span class="w-3.5 h-3.5 rounded-full border border-black/15" style="background:' + escAttr(a) + '"></span>' + escHtml(a) + '</span>' +
+                          '</div>' +
+
+                          '<p class="text-xs text-[#6B7568] line-clamp-2 flex-1">' + escHtml(t.heroHeadline || t.heroSubtitle || 'No hero headline configured yet.') + '</p>' +
+
+                          '<div class="pt-3 border-t border-slate-100 grid grid-cols-2 gap-2">' +
+                            '<a href="/t/' + escAttr(slug) + '" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl border border-slate-200 hover:border-[#C9953A] text-xs font-bold text-center text-[#1F2A24] transition">Landing Page</a>' +
+                            '<a href="/portal/index.html?teacher=' + escAttr(slug) + '" target="_blank" rel="noopener noreferrer" class="px-3 py-2 rounded-xl text-xs font-bold text-center text-white transition" style="background:' + escAttr(p) + ';">Open Portal</a>' +
+                          '</div>' +
+
+                          '<div class="flex items-center justify-between gap-2 pt-1">' +
+                            '<button type="button" onclick="window.__paperflowOpenTeacherFormModal(\'' + escAttr(t.id) + '\')" class="flex-1 px-3 py-2 rounded-xl bg-[#FBF7EC] hover:bg-[#F3EEDC] text-[#1F3D2B] text-xs font-bold transition">Edit</button>' +
+                            '<button type="button" onclick="window.__paperflowToggleTeacherActive(\'' + escAttr(t.id) + '\',' + (active ? 'false' : 'true') + ')" class="flex-1 px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">' + (active ? 'Deactivate' : 'Activate') + '</button>' +
+                            '<button type="button" onclick="window.__paperflowDeleteTeacher(\'' + escAttr(t.id) + '\',\'' + escAttr(t.name) + '\')" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition" title="Delete Teacher"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>' +
+                          '</div>' +
+                        '</div>' +
+                      '</article>'
+                    );
+                  }).join('') +
+                '</div>') +
+        '</main>' +
+      '</div>'
+    );
+  };
+})();
+</script>
 </body>
 </html>

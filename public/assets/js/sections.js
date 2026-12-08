@@ -1,57 +1,78 @@
 /**
- * සලිදු මදුක්‍රිශාන් — මුල් පිටු කොටස් සැකසුම් සහ අන්තර්ක්‍රියා
+ * PaperFlow — Landing Page Sections, Contact & Animation Controller
  */
 (function () {
   'use strict';
 
-  var shared = window.SITE_CONFIG || {};
-  var LANDING_CONFIG = {
-    whatsappNumber: shared.whatsappNumber || '94719548350',
-    whatsappMessage: 'ආයුබෝවන්, උසස් පෙළ සිංහල සිද්ධාන්ත පන්ති පිළිබඳ විමසීමට කැමැත්තෙමි.',
-    contact: {
-      phone: shared.phone || '071 9548 350',
-      email: shared.email || '',
-      location: shared.location || 'ගුරුමණ්ඩල · Znergy · දිවයින පුරා මාර්ගගත පන්ති'
-    },
-    social: {
-      facebook: shared.facebookUrl || '',
-      youtube: shared.youtubeUrl || '',
-      whatsapp: '' // Auto-filled from whatsappNumber if empty
-    },
-    links: {
-      signIn: './portal/index.html',
-      classModules: './portal/index.html?section=modules',
-      onlineExams: './portal/index.html?section=exams',
-      studentPortal: './portal/index.html?section=portal',
-      enrol: '#enrol'
-    },
-    // Editable counts for the Deep Green Stats Strip
-    stats: [
-      { id: 'stat-students', target: 1200, suffix: '+', label: 'ලියාපදිංචි සිසුන්' },
-      { id: 'stat-lessons', target: 85, suffix: '+', label: 'පටිගත කළ පාඩම්' },
-      { id: 'stat-exams', target: 40, suffix: '+', label: 'මාර්ගගත විභාග' },
-      { id: 'stat-papers', target: 120, suffix: '+', label: 'පුහුණු ප්‍රශ්න පත්‍ර' }
-    ]
-  };
+  function buildLandingConfig() {
+    var shared = window.SITE_CONFIG || {};
+    var fpLinks = (window.FRONTPAGE_CONFIG && window.FRONTPAGE_CONFIG.links) || {};
+    return {
+      whatsappNumber: shared.whatsappNumber || '',
+      whatsappMessage: 'Hello, I would like to inquire about classes on PaperFlow.',
+      contact: {
+        phone: shared.phone || '',
+        email: shared.email || '',
+        location: shared.location || 'Sri Lanka · Online & Islandwide Tuition'
+      },
+      social: {
+        facebook: shared.facebookUrl || '',
+        youtube: shared.youtubeUrl || '',
+        whatsapp: shared.whatsappUrl || ''
+      },
+      links: {
+        signIn: fpLinks.signIn || '/portal/index.html',
+        classModules: fpLinks.classModules || '/portal/index.html?section=modules',
+        onlineExams: fpLinks.onlineExams || '/portal/index.html?section=exams',
+        studentPortal: fpLinks.studentPortal || '/portal/index.html?section=portal',
+        enrol: '#enrol'
+      }
+    };
+  }
 
-  window.LANDING_CONFIG = LANDING_CONFIG;
-
-  // Build WhatsApp URL once
-  var waUrl =
-    LANDING_CONFIG.social.whatsapp ||
-    'https://wa.me/' +
-      LANDING_CONFIG.whatsappNumber +
-      '?text=' +
-      encodeURIComponent(LANDING_CONFIG.whatsappMessage);
-
-  // Hydrate editable contact & social links
   function hydrateEditableLinks() {
+    var LANDING_CONFIG = buildLandingConfig();
+    window.LANDING_CONFIG = LANDING_CONFIG;
+
+    var waUrl = '';
+    if (LANDING_CONFIG.social.whatsapp) {
+      waUrl = LANDING_CONFIG.social.whatsapp;
+    } else if (LANDING_CONFIG.whatsappNumber) {
+      waUrl =
+        'https://wa.me/' +
+        LANDING_CONFIG.whatsappNumber +
+        '?text=' +
+        encodeURIComponent(LANDING_CONFIG.whatsappMessage);
+    }
+
     document.querySelectorAll('[data-whatsapp-link]').forEach(function (el) {
-      el.setAttribute('href', waUrl);
+      if (waUrl) {
+        el.setAttribute('href', waUrl);
+        el.hidden = false;
+        el.style.display = '';
+      } else {
+        el.hidden = true;
+        el.style.display = 'none';
+      }
     });
 
     var phoneEl = document.querySelector('[data-contact="phone"]');
-    if (phoneEl) phoneEl.textContent = LANDING_CONFIG.contact.phone;
+    if (phoneEl) {
+      var phoneRow = phoneEl.closest('.footer-contact-item');
+      if (LANDING_CONFIG.contact.phone) {
+        phoneEl.textContent = LANDING_CONFIG.contact.phone;
+        if (phoneRow) {
+          phoneRow.hidden = false;
+          phoneRow.style.display = '';
+        }
+      } else {
+        phoneEl.textContent = '';
+        if (phoneRow) {
+          phoneRow.hidden = true;
+          phoneRow.style.display = 'none';
+        }
+      }
+    }
 
     var emailEl = document.querySelector('[data-contact="email"]');
     if (emailEl) {
@@ -98,7 +119,6 @@
       }
     }
 
-    // Sync portal buttons in new sections with existing portal navigation
     document.querySelectorAll('[data-section-portal]').forEach(function (el) {
       var target = el.getAttribute('data-section-portal');
       var url = LANDING_CONFIG.links[target] || LANDING_CONFIG.links.signIn;
@@ -106,7 +126,6 @@
     });
   }
 
-  // Smooth Scroll Animations via IntersectionObserver
   function initScrollReveal() {
     var revealEls = document.querySelectorAll('.scroll-reveal');
     if (!revealEls.length) return;
@@ -138,78 +157,6 @@
     });
   }
 
-  // Animated Stat Counters in Deep Green Strip
-  function initStatCounters() {
-    var strip = document.getElementById('stats');
-    if (!strip) return;
-
-    var hasAnimated = false;
-    var prefersReduced =
-      window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    function renderFinalStats() {
-      LANDING_CONFIG.stats.forEach(function (item) {
-        var el = document.getElementById(item.id);
-        if (el) {
-          el.textContent = item.target.toLocaleString() + (item.suffix || '');
-        }
-      });
-    }
-
-    function runCounters() {
-      if (hasAnimated) return;
-      hasAnimated = true;
-
-      if (prefersReduced) {
-        renderFinalStats();
-        return;
-      }
-
-      var duration = 1100;
-      var startTime = performance.now();
-
-      function tick(now) {
-        var progress = Math.min((now - startTime) / duration, 1);
-        var eased = 1 - Math.pow(1 - progress, 3);
-
-        LANDING_CONFIG.stats.forEach(function (item) {
-          var el = document.getElementById(item.id);
-          if (!el) return;
-          var current = Math.round(item.target * eased);
-          el.textContent = current.toLocaleString() + (item.suffix || '');
-        });
-
-        if (progress < 1) {
-          requestAnimationFrame(tick);
-        } else {
-          renderFinalStats();
-        }
-      }
-
-      requestAnimationFrame(tick);
-    }
-
-    if (!('IntersectionObserver' in window)) {
-      renderFinalStats();
-      return;
-    }
-
-    var statsObserver = new IntersectionObserver(
-      function (entries) {
-        entries.forEach(function (entry) {
-          if (entry.isIntersecting) {
-            runCounters();
-            statsObserver.disconnect();
-          }
-        });
-      },
-      { threshold: 0.25 }
-    );
-
-    statsObserver.observe(strip);
-  }
-
-  // FAQ Accordion (smooth expand/collapse)
   function initFaqAccordion() {
     var faqItems = document.querySelectorAll('.faq-item');
     if (!faqItems.length) return;
@@ -220,14 +167,11 @@
 
       trigger.addEventListener('click', function () {
         var isAlreadyOpen = item.classList.contains('is-open');
-
-        // Close others for a clean single-open accordion experience
         faqItems.forEach(function (other) {
           other.classList.remove('is-open');
           var otherBtn = other.querySelector('.faq-trigger');
           if (otherBtn) otherBtn.setAttribute('aria-expanded', 'false');
         });
-
         if (!isAlreadyOpen) {
           item.classList.add('is-open');
           trigger.setAttribute('aria-expanded', 'true');
@@ -236,7 +180,6 @@
     });
   }
 
-  // Back-to-Top Button Visibility & Smooth Scroll
   function initBackToTop() {
     var btn = document.getElementById('back-to-top-btn');
     if (!btn) return;
@@ -257,9 +200,10 @@
     });
   }
 
+  window.__paperflowUpdateSections = hydrateEditableLinks;
+
   hydrateEditableLinks();
   initScrollReveal();
-  initStatCounters();
   initFaqAccordion();
   initBackToTop();
 })();

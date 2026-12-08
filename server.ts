@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import crypto from 'node:crypto';
+import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -19,6 +20,261 @@ const SUPABASE_PUBLISHABLE_KEY =
   process.env.SUPABASE_ANON_KEY ||
   process.env.SUPABASE_PUBLISHABLE_KEY ||
   'sb_publishable_OpNR3OJm2-tl1zu1J8ZzuQ_PXWrXvQz';
+
+const DATA_DIR = path.resolve(__dirname, '.data');
+const TEACHERS_FILE = path.join(DATA_DIR, 'teachers.json');
+const SUPER_ADMIN_FILE = path.join(DATA_DIR, 'super-admin.json');
+const SUPER_ADMIN_SESSION_SECRET =
+  (process.env.SESSION_SECRET || '').trim() || crypto.randomBytes(32).toString('hex');
+const SUPER_ADMIN_TOKEN_TTL_MS = 12 * 60 * 60 * 1000;
+const RESERVED_SLUGS = new Set([
+  'api',
+  'portal',
+  'assets',
+  't',
+  'admin',
+  'login',
+  'super-admin',
+  'public',
+  'dist',
+  'src',
+]);
+
+interface TeacherRecord {
+  id: string;
+  slug: string;
+  name: string;
+  subject: string;
+  instituteName: string;
+  logoUrl: string;
+  photoUrl: string;
+  primaryColor: string;
+  accentColor: string;
+  heroHeadline: string;
+  heroSubtitle: string;
+  phone: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface SuperAdminCredentialRecord {
+  salt: string;
+  passwordHash: string;
+  createdAt: string;
+}
+
+const DEFAULT_SEED_TEACHERS: TeacherRecord[] = [
+  {
+    id: 'teacher-demo',
+    slug: 'demo',
+    name: 'Demo Educator',
+    subject: 'G.C.E. A/L General',
+    instituteName: 'PaperFlow Demo Academy',
+    logoUrl: '',
+    photoUrl: '/assets/teacher-placeholder.svg',
+    primaryColor: '#1F3D2B',
+    accentColor: '#C9953A',
+    heroHeadline: 'Master Your Exams with Smart Online Practice',
+    heroSubtitle: 'Structured lessons, timed MCQ & PDF exams, and instant performance tracking.',
+    phone: '',
+    isActive: true,
+    createdAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+  },
+];
+
+async function ensureDataDir(): Promise<void> {
+  await fs.mkdir(DATA_DIR, { recursive: true });
+}
+
+function normalizeTeacherSlug(raw: unknown): string {
+  const s = String(raw == null ? '' : raw)
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-')
+    .replace(/-+/g, '-')
+    .replace(/^-+|-+$/g, '');
+  if (!/^[a-z0-9][a-z0-9-]{1,48}$/.test(s)) return '';
+  if (RESERVED_SLUGS.has(s)) return '';
+  return s;
+}
+
+function normalizeHexColor(raw: unknown, fallback: string): string {
+  const s = String(raw == null ? '' : raw).trim();
+  return /^#[0-9a-fA-F]{6}$/.test(s) ? s.toUpperCase() : fallback;
+}
+
+function sanitizeImageAssetUrl(raw: unknown, fallback = ''): string {
+  const s = String(raw == null ? '' : raw).trim();
+  if (!s) return fallback;
+  if (s.includes('..')) return fallback;
+  if (s.startsWith('/assets/')) return s.slice(0, 500);
+  try {
+    const parsed = new URL(s);
+    if (parsed.protocol === 'https:' || parsed.protocol === 'http:') {
+      return parsed.toString().slice(0, 500);
+    }
+  } catch {
+    // Reject invalid URLs
+  }
+  return fallback;
+}
+
+function cleanTeacherField(raw: unknown, maxLen: number): string {
+  return String(raw == null ? '' : raw)
+    .replace(/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/g, '')
+    .trim()
+    .slice(0, maxLen);
+}
+
+function sanitizeTeacherRecord(raw: unknown): TeacherRecord | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const slug = normalizeTeacherSlug(r.slug);
+  const name = cleanTeacherField(r.name, 120);
+  if (!slug || !name) return null;
+  const nowIso = new Date().toISOString();
+  return {
+    id: cleanTeacherField(r.id, 64) || `teacher-${crypto.randomBytes(6).toString('hex')}`,
+    slug,
+    name,
+    subject: cleanTeacherField(r.subject, 120),
+    instituteName: cleanTeacherField(r.instituteName, 140),
+    logoUrl: sanitizeImageAssetUrl(r.logoUrl, ''),
+    photoUrl: sanitizeImageAssetUrl(r.photoUrl, '/assets/teacher-placeholder.svg'),
+    primaryColor: normalizeHexColor(r.primaryColor, '#1F3D2B'),
+    accentColor: normalizeHexColor(r.accentColor, '#C9953A'),
+    heroHeadline: cleanTeacherField(r.heroHeadline, 180),
+    heroSubtitle: cleanTeacherField(r.heroSubtitle, 320),
+    phone: cleanTeacherField(r.phone, 40),
+    isActive: r.isActive !== false,
+    createdAt: cleanTeacherField(r.createdAt, 40) || nowIso,
+    updatedAt: cleanTeacherField(r.updatedAt, 40) || nowIso,
+  };
+}
+
+let teachersWriteQueue: Promise<unknown> = Promise.resolve();
+function withTeachersLock<T>(fn: () => Promise<T>): Promise<T> {
+  const next = teachersWriteQueue.then(fn, fn);
+  teachersWriteQueue = next.catch(() => {});
+  return next;
+}
+
+async function readTeachers(): Promise<TeacherRecord[]> {
+  await ensureDataDir();
+  try {
+    const raw = await fs.readFile(TEACHERS_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return DEFAULT_SEED_TEACHERS.slice();
+    return parsed
+      .map(sanitizeTeacherRecord)
+      .filter((item): item is TeacherRecord => item !== null);
+  } catch (err) {
+    const code = (err as NodeJS.ErrnoException)?.code;
+    if (code === 'ENOENT') {
+      await fs.writeFile(TEACHERS_FILE, JSON.stringify(DEFAULT_SEED_TEACHERS, null, 2), 'utf8');
+      return DEFAULT_SEED_TEACHERS.slice();
+    }
+    throw err;
+  }
+}
+
+async function writeTeachers(list: TeacherRecord[]): Promise<void> {
+  await ensureDataDir();
+  const tmpFile = `${TEACHERS_FILE}.${crypto.randomBytes(6).toString('hex')}.tmp`;
+  await fs.writeFile(tmpFile, JSON.stringify(list, null, 2), 'utf8');
+  await fs.rename(tmpFile, TEACHERS_FILE);
+}
+
+function getEnvMainAdminPassword(): string {
+  return (process.env.MAIN_ADMIN_PASSWORD || '').trim();
+}
+
+async function readSuperAdminRecord(): Promise<SuperAdminCredentialRecord | null> {
+  await ensureDataDir();
+  try {
+    const raw = await fs.readFile(SUPER_ADMIN_FILE, 'utf8');
+    const parsed = JSON.parse(raw) as Partial<SuperAdminCredentialRecord>;
+    if (
+      typeof parsed.salt === 'string' &&
+      parsed.salt.length >= 16 &&
+      typeof parsed.passwordHash === 'string' &&
+      parsed.passwordHash.length >= 64
+    ) {
+      return {
+        salt: parsed.salt,
+        passwordHash: parsed.passwordHash,
+        createdAt: typeof parsed.createdAt === 'string' ? parsed.createdAt : new Date().toISOString(),
+      };
+    }
+    return null;
+  } catch (err) {
+    if ((err as NodeJS.ErrnoException)?.code === 'ENOENT') return null;
+    throw err;
+  }
+}
+
+function hashPasswordScrypt(password: string, salt: string): Buffer {
+  return crypto.scryptSync(password, salt, 64);
+}
+
+function timingSafeCompareStrings(a: string, b: string): boolean {
+  const hashA = crypto.createHash('sha256').update(a).digest();
+  const hashB = crypto.createHash('sha256').update(b).digest();
+  return crypto.timingSafeEqual(hashA, hashB);
+}
+
+function issueSuperAdminToken(): string {
+  const payload = Buffer.from(
+    JSON.stringify({
+      role: 'super_admin',
+      exp: Date.now() + SUPER_ADMIN_TOKEN_TTL_MS,
+      nonce: crypto.randomBytes(8).toString('hex'),
+    })
+  ).toString('base64url');
+  const sig = crypto
+    .createHmac('sha256', SUPER_ADMIN_SESSION_SECRET)
+    .update(payload)
+    .digest('base64url');
+  return `${payload}.${sig}`;
+}
+
+function verifySuperAdminToken(token: string): boolean {
+  const parts = String(token || '').split('.');
+  if (parts.length !== 2) return false;
+  const [payloadB64, sigB64] = parts;
+  if (!payloadB64 || !sigB64) return false;
+  const expectedSig = crypto
+    .createHmac('sha256', SUPER_ADMIN_SESSION_SECRET)
+    .update(payloadB64)
+    .digest('base64url');
+  const sigBuf = Buffer.from(sigB64);
+  const expectedBuf = Buffer.from(expectedSig);
+  if (sigBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(sigBuf, expectedBuf)) {
+    return false;
+  }
+  try {
+    const parsed = JSON.parse(Buffer.from(payloadB64, 'base64url').toString('utf8')) as {
+      role?: string;
+      exp?: number;
+    };
+    return parsed.role === 'super_admin' && typeof parsed.exp === 'number' && parsed.exp > Date.now();
+  } catch {
+    return false;
+  }
+}
+
+function requireSuperAdmin(req: Request, res: Response, next: NextFunction): void {
+  const authHeader = req.headers.authorization || '';
+  const match = authHeader.match(/^Bearer\s+(.+)$/i);
+  const token = match ? match[1].trim() : '';
+  if (!token || !verifySuperAdminToken(token)) {
+    res.status(401).json({ error: 'Main Admin authentication required.' });
+    return;
+  }
+  next();
+}
 
 interface R2Config {
   accessKeyId: string;
@@ -228,6 +484,288 @@ async function startServer(): Promise<void> {
   app.disable('x-powered-by');
 
   const rawPdfParser = express.raw({ type: 'application/pdf', limit: '11mb' });
+
+  /* ========================================================================
+     PaperFlow Main Admin Auth & Multi-Tenant Teacher Registry Routes
+     ======================================================================== */
+  app.get('/api/super-admin/status', async (_req: Request, res: Response) => {
+    try {
+      const envPassword = getEnvMainAdminPassword();
+      if (envPassword) {
+        res.json({ claimed: true, envManaged: true });
+        return;
+      }
+      const existing = await readSuperAdminRecord();
+      res.json({ claimed: !!existing, envManaged: false });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Could not check Main Admin status.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.post('/api/super-admin/claim', express.json({ limit: '16kb' }), async (req: Request, res: Response) => {
+    try {
+      if (getEnvMainAdminPassword()) {
+        res.status(409).json({ error: 'Main Admin password is already managed by server configuration.' });
+        return;
+      }
+      const existing = await readSuperAdminRecord();
+      if (existing) {
+        res.status(409).json({ error: 'Main Admin password has already been claimed. Please sign in.' });
+        return;
+      }
+
+      const body = (req.body && typeof req.body === 'object' ? req.body : {}) as { password?: unknown };
+      const password = typeof body.password === 'string' ? body.password : '';
+      if (password.length < 8 || password.length > 128) {
+        res.status(400).json({ error: 'Password must be between 8 and 128 characters.' });
+        return;
+      }
+
+      const salt = crypto.randomBytes(16).toString('hex');
+      const passwordHash = hashPasswordScrypt(password, salt).toString('hex');
+      const record: SuperAdminCredentialRecord = {
+        salt,
+        passwordHash,
+        createdAt: new Date().toISOString(),
+      };
+
+      await ensureDataDir();
+      try {
+        await fs.writeFile(SUPER_ADMIN_FILE, JSON.stringify(record, null, 2), { encoding: 'utf8', flag: 'wx' });
+      } catch (err) {
+        if ((err as NodeJS.ErrnoException)?.code === 'EEXIST') {
+          res.status(409).json({ error: 'Main Admin password has already been claimed. Please sign in.' });
+          return;
+        }
+        throw err;
+      }
+
+      res.status(201).json({ token: issueSuperAdminToken(), role: 'super_admin' });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to claim Main Admin password.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.post('/api/super-admin/login', express.json({ limit: '16kb' }), async (req: Request, res: Response) => {
+    try {
+      const body = (req.body && typeof req.body === 'object' ? req.body : {}) as { password?: unknown };
+      const password = typeof body.password === 'string' ? body.password : '';
+      if (!password) {
+        res.status(400).json({ error: 'Password is required.' });
+        return;
+      }
+
+      const envPassword = getEnvMainAdminPassword();
+      if (envPassword) {
+        if (!timingSafeCompareStrings(password, envPassword)) {
+          res.status(401).json({ error: 'Incorrect Main Admin password.' });
+          return;
+        }
+        res.json({ token: issueSuperAdminToken(), role: 'super_admin' });
+        return;
+      }
+
+      const record = await readSuperAdminRecord();
+      if (!record) {
+        res.status(409).json({ error: 'Main Admin password has not been claimed yet.' });
+        return;
+      }
+
+      const candidateHash = hashPasswordScrypt(password, record.salt);
+      const expectedHash = Buffer.from(record.passwordHash, 'hex');
+      if (candidateHash.length !== expectedHash.length || !crypto.timingSafeEqual(candidateHash, expectedHash)) {
+        res.status(401).json({ error: 'Incorrect Main Admin password.' });
+        return;
+      }
+
+      res.json({ token: issueSuperAdminToken(), role: 'super_admin' });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Main Admin login failed.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.get('/api/teachers/public', async (req: Request, res: Response) => {
+    try {
+      const teachers = await readTeachers();
+      const rawSlug = typeof req.query.slug === 'string' ? req.query.slug.trim() : '';
+      if (rawSlug) {
+        const slug = normalizeTeacherSlug(rawSlug);
+        const matched = slug
+          ? teachers.find((t) => t.slug.toLowerCase() === slug && t.isActive)
+          : undefined;
+        if (!matched) {
+          res.status(404).json({ error: 'Teacher page not found or inactive.' });
+          return;
+        }
+        res.json({ teacher: matched });
+        return;
+      }
+      res.json({ teachers: teachers.filter((t) => t.isActive) });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Could not load teachers.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.get('/api/teachers', requireSuperAdmin, async (_req: Request, res: Response) => {
+    try {
+      const teachers = await readTeachers();
+      res.json({ teachers });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Could not load teachers.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.post('/api/teachers', requireSuperAdmin, express.json({ limit: '64kb' }), async (req: Request, res: Response) => {
+    try {
+      const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+      const slug = normalizeTeacherSlug(body.slug);
+      const name = cleanTeacherField(body.name, 120);
+      if (!slug) {
+        res.status(400).json({
+          error: 'Valid unique slug required (2–49 lowercase letters, numbers, or hyphens; reserved paths excluded).',
+        });
+        return;
+      }
+      if (!name) {
+        res.status(400).json({ error: 'Teacher name is required.' });
+        return;
+      }
+
+      const result = await withTeachersLock(async () => {
+        const teachers = await readTeachers();
+        if (teachers.some((t) => t.slug.toLowerCase() === slug)) {
+          return { conflict: true as const };
+        }
+        const nowIso = new Date().toISOString();
+        const created: TeacherRecord = {
+          id: `teacher-${crypto.randomBytes(6).toString('hex')}`,
+          slug,
+          name,
+          subject: cleanTeacherField(body.subject, 120),
+          instituteName: cleanTeacherField(body.instituteName, 140),
+          logoUrl: sanitizeImageAssetUrl(body.logoUrl, ''),
+          photoUrl: sanitizeImageAssetUrl(body.photoUrl, '/assets/teacher-placeholder.svg'),
+          primaryColor: normalizeHexColor(body.primaryColor, '#1F3D2B'),
+          accentColor: normalizeHexColor(body.accentColor, '#C9953A'),
+          heroHeadline: cleanTeacherField(body.heroHeadline, 180),
+          heroSubtitle: cleanTeacherField(body.heroSubtitle, 320),
+          phone: cleanTeacherField(body.phone, 40),
+          isActive: body.isActive !== false,
+          createdAt: nowIso,
+          updatedAt: nowIso,
+        };
+        teachers.push(created);
+        await writeTeachers(teachers);
+        return { conflict: false as const, teacher: created };
+      });
+
+      if (result.conflict) {
+        res.status(409).json({ error: `A teacher with slug "${slug}" already exists.` });
+        return;
+      }
+      res.status(201).json({ teacher: result.teacher });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Could not create teacher.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.patch('/api/teachers/:id', requireSuperAdmin, express.json({ limit: '64kb' }), async (req: Request, res: Response) => {
+    try {
+      const id = cleanTeacherField(req.params.id, 64);
+      const body = (req.body && typeof req.body === 'object' ? req.body : {}) as Record<string, unknown>;
+
+      const outcome = await withTeachersLock(async () => {
+        const teachers = await readTeachers();
+        const idx = teachers.findIndex((t) => t.id === id);
+        if (idx === -1) return { status: 404 as const, error: 'Teacher not found.' };
+
+        const current = teachers[idx];
+        let nextSlug = current.slug;
+        if (body.slug !== undefined) {
+          nextSlug = normalizeTeacherSlug(body.slug);
+          if (!nextSlug) {
+            return {
+              status: 400 as const,
+              error: 'Valid unique slug required (2–49 lowercase letters, numbers, or hyphens; reserved paths excluded).',
+            };
+          }
+          if (teachers.some((t, i) => i !== idx && t.slug.toLowerCase() === nextSlug)) {
+            return { status: 409 as const, error: `A teacher with slug "${nextSlug}" already exists.` };
+          }
+        }
+
+        const nextName = body.name !== undefined ? cleanTeacherField(body.name, 120) : current.name;
+        if (!nextName) {
+          return { status: 400 as const, error: 'Teacher name cannot be empty.' };
+        }
+
+        const updated: TeacherRecord = {
+          ...current,
+          slug: nextSlug,
+          name: nextName,
+          subject: body.subject !== undefined ? cleanTeacherField(body.subject, 120) : current.subject,
+          instituteName:
+            body.instituteName !== undefined ? cleanTeacherField(body.instituteName, 140) : current.instituteName,
+          logoUrl: body.logoUrl !== undefined ? sanitizeImageAssetUrl(body.logoUrl, '') : current.logoUrl,
+          photoUrl:
+            body.photoUrl !== undefined
+              ? sanitizeImageAssetUrl(body.photoUrl, '/assets/teacher-placeholder.svg')
+              : current.photoUrl,
+          primaryColor:
+            body.primaryColor !== undefined ? normalizeHexColor(body.primaryColor, current.primaryColor) : current.primaryColor,
+          accentColor:
+            body.accentColor !== undefined ? normalizeHexColor(body.accentColor, current.accentColor) : current.accentColor,
+          heroHeadline:
+            body.heroHeadline !== undefined ? cleanTeacherField(body.heroHeadline, 180) : current.heroHeadline,
+          heroSubtitle:
+            body.heroSubtitle !== undefined ? cleanTeacherField(body.heroSubtitle, 320) : current.heroSubtitle,
+          phone: body.phone !== undefined ? cleanTeacherField(body.phone, 40) : current.phone,
+          isActive: body.isActive !== undefined ? Boolean(body.isActive) : current.isActive,
+          updatedAt: new Date().toISOString(),
+        };
+
+        teachers[idx] = updated;
+        await writeTeachers(teachers);
+        return { status: 200 as const, teacher: updated };
+      });
+
+      if (outcome.status !== 200) {
+        res.status(outcome.status).json({ error: outcome.error });
+        return;
+      }
+      res.json({ teacher: outcome.teacher });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Could not update teacher.';
+      res.status(500).json({ error: message });
+    }
+  });
+
+  app.delete('/api/teachers/:id', requireSuperAdmin, async (req: Request, res: Response) => {
+    try {
+      const id = cleanTeacherField(req.params.id, 64);
+      const deleted = await withTeachersLock(async () => {
+        const teachers = await readTeachers();
+        const next = teachers.filter((t) => t.id !== id);
+        if (next.length === teachers.length) return false;
+        await writeTeachers(next);
+        return true;
+      });
+      if (!deleted) {
+        res.status(404).json({ error: 'Teacher not found.' });
+        return;
+      }
+      res.json({ ok: true, id });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Could not delete teacher.';
+      res.status(500).json({ error: message });
+    }
+  });
 
   app.post('/api/r2/upload', requireAdmin, async (req: Request, res: Response) => {
     try {
@@ -762,6 +1300,15 @@ async function startServer(): Promise<void> {
     }
   );
 
+  app.get('/t/:slug/portal', (req: Request, res: Response) => {
+    const rawSlug = String(req.params.slug || '').trim().toLowerCase();
+    const qsIndex = req.url.indexOf('?');
+    const extraQs = qsIndex >= 0 ? req.url.slice(qsIndex + 1) : '';
+    const params = new URLSearchParams(extraQs);
+    if (rawSlug) params.set('teacher', rawSlug);
+    res.redirect(302, `/portal/index.html?${params.toString()}`);
+  });
+
   app.use((req: Request, res: Response, next: NextFunction) => {
     if ((req.method === 'GET' || req.method === 'HEAD') && (req.path === '/portal' || req.path === '/portal/')) {
       const qsIndex = req.url.indexOf('?');
@@ -774,6 +1321,9 @@ async function startServer(): Promise<void> {
 
   if (process.env.NODE_ENV === 'production') {
     const distDir = path.resolve(__dirname, 'dist');
+    app.get(['/t/:slug', '/t/:slug/'], (_req: Request, res: Response) => {
+      res.sendFile(path.join(distDir, 'index.html'));
+    });
     app.use(express.static(distDir));
   } else {
     const hmrDisabled = process.env.DISABLE_HMR === 'true';
@@ -800,6 +1350,18 @@ async function startServer(): Promise<void> {
       },
       appType: 'mpa',
     });
+
+    app.get(['/t/:slug', '/t/:slug/'], async (req: Request, res: Response, next: NextFunction) => {
+      try {
+        const indexPath = path.resolve(__dirname, 'index.html');
+        const rawHtml = await fs.readFile(indexPath, 'utf8');
+        const html = await vite.transformIndexHtml(req.originalUrl, rawHtml);
+        res.status(200).setHeader('Content-Type', 'text/html').end(html);
+      } catch (err) {
+        next(err);
+      }
+    });
+
     app.use(vite.middlewares);
   }
 

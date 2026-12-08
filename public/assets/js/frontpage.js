@@ -1,37 +1,74 @@
 /**
- * සලිදු මදුක්‍රිශාන් — මුල් පිටු සැකසුම් සහ අන්තර්ක්‍රියා
+ * PaperFlow — Front Page Controller & Per-Teacher Tenant Hydrator
  */
 (function () {
   'use strict';
 
   var shared = window.SITE_CONFIG || {};
   var SITE_CONFIG = {
-    teacherName: shared.teacherName || 'සලිදු මදුක්‍රිශාන්',
-    teacherNameUpper: shared.teacherName || 'සලිදු මදුක්‍රිශාන්',
-    qualification: shared.courseTitle || 'උසස් පෙළ සිංහල සිද්ධාන්ත',
-    subject: shared.courseTitle || 'උසස් පෙළ සිංහල සිද්ධාන්ත',
-    subtitle: shared.tagline || 'පරපුරක් එතෙර කළ විශ්වාසය',
+    teacherSlug: '',
+    teacherName: shared.teacherName || 'PaperFlow',
+    teacherNameUpper: shared.teacherName || 'PaperFlow',
+    qualification: shared.subject || 'Online Classes & Examinations',
+    subject: shared.subject || 'Online Classes & Examinations',
+    subtitle: shared.tagline || 'Multi-Tenant Online Examination & Tuition Platform',
     links: {
-      signIn: './portal/index.html',
-      classModules: './portal/index.html?section=modules',
-      onlineExams: './portal/index.html?section=exams',
-      studentPortal: './portal/index.html?section=portal',
+      signIn: '/portal/index.html',
+      classModules: '/portal/index.html?section=modules',
+      onlineExams: '/portal/index.html?section=exams',
+      studentPortal: '/portal/index.html?section=portal',
+      superAdmin: '/portal/index.html?mode=super-admin',
       enrol: '#enrol'
     }
   };
 
-  // Expose config safely for easy inspection/customization
   window.FRONTPAGE_CONFIG = SITE_CONFIG;
 
-  // Apply editable text & links from SITE_CONFIG
+  function escHtml(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function sanitizeImgUrl(url) {
+    if (typeof url !== 'string') return '/assets/teacher-placeholder.svg';
+    var trimmed = url.trim();
+    if (!trimmed || trimmed.indexOf('..') !== -1) return '/assets/teacher-placeholder.svg';
+    if (/^(https?:\/\/|\/assets\/)/i.test(trimmed)) return trimmed;
+    return '/assets/teacher-placeholder.svg';
+  }
+
+  function sanitizeHexColor(hex, fallback) {
+    return typeof hex === 'string' && /^#[0-9a-fA-F]{6}$/.test(hex.trim()) ? hex.trim() : fallback;
+  }
+
+  function detectTeacherSlug() {
+    var params = new URLSearchParams(window.location.search);
+    var querySlug = (params.get('teacher') || '').trim().toLowerCase();
+    if (querySlug) return querySlug;
+    var pathMatch = window.location.pathname.match(/^\/t\/([a-z0-9-]+)\/?$/i);
+    if (pathMatch && pathMatch[1]) return pathMatch[1].toLowerCase();
+    return '';
+  }
+
+  function buildTeacherLinks(slug) {
+    var prefix = slug ? '?teacher=' + encodeURIComponent(slug) : '';
+    var joiner = slug ? '&' : '?';
+    SITE_CONFIG.teacherSlug = slug || '';
+    SITE_CONFIG.links.signIn = '/portal/index.html' + prefix;
+    SITE_CONFIG.links.classModules = '/portal/index.html' + prefix + joiner + 'section=modules';
+    SITE_CONFIG.links.onlineExams = '/portal/index.html' + prefix + joiner + 'section=exams';
+    SITE_CONFIG.links.studentPortal = '/portal/index.html' + prefix + joiner + 'section=portal';
+    SITE_CONFIG.links.superAdmin = '/portal/index.html?mode=super-admin';
+  }
+
   function applyConfig() {
-    var setText = function (selector, value) {
-      var el = document.querySelector(selector);
-      if (el) el.textContent = value;
-    };
-
-    setText('[data-config="brand-name"]', SITE_CONFIG.teacherName);
-
+    document.querySelectorAll('[data-config="brand-name"]').forEach(function (el) {
+      el.textContent = SITE_CONFIG.teacherName;
+    });
     document.querySelectorAll('[data-link="signin"]').forEach(function (el) {
       el.setAttribute('href', SITE_CONFIG.links.signIn);
     });
@@ -44,9 +81,289 @@
     document.querySelectorAll('[data-link="portal"]').forEach(function (el) {
       el.setAttribute('href', SITE_CONFIG.links.studentPortal);
     });
+    document.querySelectorAll('[data-link="super-admin"]').forEach(function (el) {
+      el.setAttribute('href', SITE_CONFIG.links.superAdmin);
+    });
     document.querySelectorAll('[data-link="enrol"]').forEach(function (el) {
       el.setAttribute('href', SITE_CONFIG.links.enrol);
     });
+    document.querySelectorAll('[data-section-portal]').forEach(function (el) {
+      var target = el.getAttribute('data-section-portal');
+      var url = SITE_CONFIG.links[target] || SITE_CONFIG.links.signIn;
+      el.setAttribute('href', url);
+    });
+  }
+
+  function updateFavicon(letter, primaryColor, accentColor) {
+    var link = document.getElementById('pf-favicon');
+    if (!link) return;
+    var safeLetter = String(letter || 'P').charAt(0).toUpperCase().replace(/[^A-Z0-9\u0D80-\u0DFF]/g, '') || 'P';
+    var p = encodeURIComponent(sanitizeHexColor(primaryColor, '#1F3D2B'));
+    var a = encodeURIComponent(sanitizeHexColor(accentColor, '#C9953A'));
+    link.setAttribute(
+      'href',
+      "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='" +
+        p +
+        "'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-family='Noto Sans Sinhala,Arial,sans-serif' font-weight='800' font-size='28' fill='" +
+        a +
+        "'%3E" +
+        encodeURIComponent(safeLetter) +
+        '%3C/text%3E%3C/svg%3E'
+    );
+  }
+
+  function renderTeacherBranding(teacher) {
+    if (typeof window.applyPaperFlowTeacherConfig === 'function') {
+      window.applyPaperFlowTeacherConfig(teacher);
+    }
+
+    var cfg = window.SITE_CONFIG || {};
+    var name = teacher.name || cfg.teacherName || 'PaperFlow Educator';
+    var subject = teacher.subject || 'Online Classes';
+    var institute = teacher.instituteName || 'PaperFlow Academy';
+    var headline = teacher.heroHeadline || (subject + ' with ' + name);
+    var subtitle = teacher.heroSubtitle || (institute + ' · ' + name);
+    var phone = String(teacher.phone || '').trim();
+    var photoUrl = sanitizeImgUrl(teacher.photoUrl);
+    var logoUrl = teacher.logoUrl ? sanitizeImgUrl(teacher.logoUrl) : '';
+    var monogram = (cfg.monogramLeft || name.charAt(0) || 'P').toUpperCase();
+
+    SITE_CONFIG.teacherName = name;
+    SITE_CONFIG.teacherNameUpper = name;
+    SITE_CONFIG.qualification = subject;
+    SITE_CONFIG.subject = subject;
+    SITE_CONFIG.subtitle = subtitle;
+
+    document.title = name + ' | ' + institute + ' · PaperFlow';
+    updateFavicon(monogram, teacher.primaryColor, teacher.accentColor);
+
+    // Navbar brand + optional teacher logo
+    document.querySelectorAll('[data-teacher-monogram]').forEach(function (el) {
+      el.textContent = monogram;
+      if (logoUrl) {
+        el.style.display = 'none';
+      } else {
+        el.style.display = '';
+      }
+    });
+    var logoImg = document.querySelector('[data-teacher-logo]');
+    if (logoImg) {
+      if (logoUrl && logoUrl !== '/assets/teacher-placeholder.svg') {
+        logoImg.setAttribute('src', logoUrl);
+        logoImg.setAttribute('alt', institute + ' logo');
+        logoImg.hidden = false;
+        logoImg.style.display = '';
+      } else {
+        logoImg.hidden = true;
+        logoImg.style.display = 'none';
+      }
+    }
+
+    // Hero card text
+    var eyebrowEl = document.querySelector('[data-teacher-eyebrow]');
+    if (eyebrowEl) eyebrowEl.textContent = subject;
+
+    var heroHeadingEl = document.getElementById('hero-heading');
+    if (heroHeadingEl) heroHeadingEl.textContent = headline;
+
+    var subjectSpan = document.querySelector('[data-teacher-subject]');
+    if (subjectSpan) subjectSpan.textContent = institute;
+
+    var subTextSpan = document.querySelector('[data-teacher-subtitle-text]');
+    if (subTextSpan) subTextSpan.textContent = subtitle;
+
+    var secondaryBtn = document.querySelector('[data-hero-secondary-cta]');
+    if (secondaryBtn) {
+      secondaryBtn.setAttribute('href', '#modules-preview');
+      secondaryBtn.textContent = 'View Modules';
+    }
+
+    var bubbleEl = document.querySelector('[data-teacher-bubble]');
+    if (bubbleEl) bubbleEl.textContent = subject + ' · ' + institute;
+
+    // Phone badge
+    var phoneLinkEl = document.querySelector('[data-teacher-phone-link]');
+    var phoneTextEl = document.querySelector('[data-teacher-phone]');
+    if (phoneLinkEl && phoneTextEl) {
+      if (phone) {
+        phoneLinkEl.setAttribute('href', 'tel:' + phone.replace(/\s+/g, ''));
+        phoneTextEl.textContent = phone;
+        phoneLinkEl.hidden = false;
+        phoneLinkEl.style.display = '';
+      } else {
+        phoneLinkEl.hidden = true;
+        phoneLinkEl.style.display = 'none';
+      }
+    }
+
+    // Institute badge pill
+    var instWrap = document.querySelector('[data-teacher-institutes]');
+    if (instWrap) {
+      instWrap.innerHTML =
+        '<span class="institute-badge-pill">' + escHtml(institute) + '</span>' +
+        '<span class="institute-badge-pill">PaperFlow Portal</span>';
+    }
+
+    // Portraits
+    var heroPhoto = document.querySelector('[data-teacher-photo]');
+    if (heroPhoto) {
+      heroPhoto.classList.toggle('is-fallback', photoUrl === '/assets/teacher-placeholder.svg');
+      heroPhoto.setAttribute('src', photoUrl);
+      heroPhoto.setAttribute('alt', name + ' portrait');
+    }
+    var aboutPhoto = document.querySelector('[data-teacher-about-photo]');
+    if (aboutPhoto) {
+      aboutPhoto.classList.toggle('is-fallback', photoUrl === '/assets/teacher-placeholder.svg');
+      aboutPhoto.setAttribute('src', photoUrl);
+      aboutPhoto.setAttribute('alt', name + ' portrait');
+    }
+
+    // About section
+    var aboutKicker = document.querySelector('[data-teacher-about-kicker]');
+    if (aboutKicker) aboutKicker.textContent = 'About the Educator';
+    var aboutName = document.querySelector('[data-teacher-about-name]');
+    if (aboutName) aboutName.textContent = name;
+    var aboutSub = document.querySelector('[data-teacher-about-sub]');
+    if (aboutSub) aboutSub.textContent = subject + ' · ' + institute;
+    var aboutBadge = document.querySelector('[data-teacher-about-badge]');
+    if (aboutBadge) aboutBadge.textContent = institute;
+    var aboutBio = document.querySelector('[data-teacher-about-bio]');
+    if (aboutBio) {
+      aboutBio.textContent =
+        name +
+        ' conducts ' +
+        subject +
+        ' classes at ' +
+        institute +
+        '. Sign in to the Student Portal to access class modules, timed online MCQ papers, PDF exams, and live ranking reports.';
+    }
+
+    // Footer & CTA
+    var ctaText = document.querySelector('[data-teacher-cta-text]');
+    if (ctaText) {
+      ctaText.textContent =
+        'Sign in to ' + name + "'s PaperFlow student portal for online modules, timed papers, and rankings.";
+    }
+    var footerTitle = document.querySelector('[data-teacher-footer-title]');
+    if (footerTitle) footerTitle.textContent = name;
+    var footerSub = document.querySelector('[data-teacher-footer-sub]');
+    if (footerSub) footerSub.textContent = subject + ' · ' + institute;
+    var footerDesc = document.querySelector('[data-teacher-footer-desc]');
+    if (footerDesc) footerDesc.textContent = subtitle;
+    var copyrightEl = document.querySelector('[data-teacher-copyright]');
+    if (copyrightEl) copyrightEl.textContent = '\u00A9 ' + name + ' (' + institute + '). Powered by PaperFlow.';
+
+    // Hide platform directory when viewing a dedicated teacher page
+    var dirSection = document.getElementById('teachers-directory');
+    if (dirSection) {
+      dirSection.hidden = true;
+      dirSection.style.display = 'none';
+    }
+
+    applyConfig();
+    if (typeof window.__paperflowUpdateSections === 'function') {
+      window.__paperflowUpdateSections();
+    }
+  }
+
+  function showUnavailableBanner(slug) {
+    var banner = document.getElementById('pf-unavailable-banner');
+    var titleEl = document.getElementById('pf-unavailable-title');
+    var descEl = document.getElementById('pf-unavailable-desc');
+    if (titleEl) {
+      titleEl.textContent = 'Teacher portal "' + slug + '" is unavailable or inactive';
+    }
+    if (descEl) {
+      descEl.textContent =
+        'This teacher page could not be found or has been deactivated by the PaperFlow Main Admin.';
+    }
+    if (banner) {
+      banner.hidden = false;
+      banner.style.display = 'block';
+    }
+  }
+
+  function renderTeachersDirectory(teachers) {
+    var grid = document.getElementById('pf-teachers-grid');
+    if (!grid) return;
+    if (!Array.isArray(teachers) || teachers.length === 0) {
+      grid.innerHTML =
+        '<div style="grid-column:1/-1;background:var(--paper);border:1px dashed var(--border);border-radius:18px;padding:28px;text-align:center;">' +
+          '<h3 style="margin:0 0 8px;color:var(--green-900);">No active teachers published yet</h3>' +
+          '<p style="margin:0 0 16px;color:var(--muted);">Sign in to <strong>Main Admin</strong> to add teachers and customize their landing pages.</p>' +
+          '<a href="/portal/index.html?mode=super-admin" class="btn-signin">Open Main Admin</a>' +
+        '</div>';
+      return;
+    }
+
+    grid.innerHTML = teachers
+      .map(function (t) {
+        var slug = String(t.slug || '').trim().toLowerCase();
+        var primary = sanitizeHexColor(t.primaryColor, '#1F3D2B');
+        var accent = sanitizeHexColor(t.accentColor, '#C9953A');
+        var photo = sanitizeImgUrl(t.photoUrl);
+        var landingHref = '/t/' + encodeURIComponent(slug);
+        var portalHref = '/portal/index.html?teacher=' + encodeURIComponent(slug);
+        return (
+          '<article class="pf-teacher-card">' +
+            '<div class="pf-teacher-card-accent" style="background:linear-gradient(90deg,' + escHtml(primary) + ' 0%,' + escHtml(accent) + ' 100%);"></div>' +
+            '<div class="pf-teacher-card-body">' +
+              '<div class="pf-teacher-card-head">' +
+                '<img src="' + escHtml(photo) + '" alt="' + escHtml(t.name) + '" class="pf-teacher-avatar" onerror="this.onerror=null;this.src=\'/assets/teacher-placeholder.svg\';" />' +
+                '<div>' +
+                  '<h3 class="pf-teacher-name" style="color:' + escHtml(primary) + ';">' + escHtml(t.name) + '</h3>' +
+                  '<p class="pf-teacher-subject">' + escHtml(t.subject) + '</p>' +
+                '</div>' +
+              '</div>' +
+              '<span class="pf-teacher-institute">' + escHtml(t.instituteName || 'PaperFlow Academy') + '</span>' +
+              '<p class="pf-teacher-headline">' + escHtml(t.heroHeadline || t.heroSubtitle || 'Online classes, timed papers & rankings') + '</p>' +
+              '<div class="pf-teacher-actions">' +
+                '<a href="' + escHtml(landingHref) + '" class="pf-teacher-btn pf-teacher-btn--outline" style="border-color:' + escHtml(primary) + ';color:' + escHtml(primary) + ';">Visit Page</a>' +
+                '<a href="' + escHtml(portalHref) + '" class="pf-teacher-btn pf-teacher-btn--solid" style="background:' + escHtml(primary) + ';">Open Portal</a>' +
+              '</div>' +
+            '</div>' +
+          '</article>'
+        );
+      })
+      .join('');
+  }
+
+  async function initPaperFlowTenant() {
+    var slug = detectTeacherSlug();
+    buildTeacherLinks(slug);
+    applyConfig();
+
+    if (slug) {
+      try {
+        var res = await fetch('/api/teachers/public?slug=' + encodeURIComponent(slug), { cache: 'no-store' });
+        if (res.ok) {
+          var data = await res.json();
+          if (data && data.teacher) {
+            renderTeacherBranding(data.teacher);
+            return;
+          }
+        }
+      } catch (err) {
+        // Fall through to unavailable banner
+      }
+      var dirSection = document.getElementById('teachers-directory');
+      if (dirSection) {
+        dirSection.hidden = true;
+        dirSection.style.display = 'none';
+      }
+      showUnavailableBanner(slug);
+      return;
+    }
+
+    try {
+      var listRes = await fetch('/api/teachers/public', { cache: 'no-store' });
+      if (listRes.ok) {
+        var listData = await listRes.json();
+        renderTeachersDirectory(listData && listData.teachers ? listData.teachers : []);
+      }
+    } catch (err) {
+      renderTeachersDirectory([]);
+    }
   }
 
   // Sticky Navbar Scroll Blur State
@@ -88,7 +405,7 @@
     });
   });
 
-  // Lightweight Modal for About / Enrol / Contact & Portal Availability Check
+  // Lightweight Modal for About / Contact & Portal Link Handling
   var modalBackdrop = document.getElementById('info-modal-backdrop');
   var modalTitle = document.getElementById('info-modal-title');
   var modalBody = document.getElementById('info-modal-body');
@@ -124,36 +441,24 @@
     }
   });
 
-  function escHtml(str) {
-    return String(str == null ? '' : str)
-      .replace(/&/g, '&amp;')
-      .replace(/</g, '&lt;')
-      .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;')
-      .replace(/'/g, '&#39;');
-  }
-
-  var contactPhoneDisplay = shared.phone || '071 9548 350';
-  var contactPhoneTel = contactPhoneDisplay.replace(/\s+/g, '');
-  var contactWhatsAppHref = shared.whatsappUrl || ('https://wa.me/' + (shared.whatsappNumber || '94719548350'));
-
   function bindContactCopyButton() {
     var copyBtn = document.getElementById('contact-copy-btn');
     var copyLabel = document.getElementById('contact-copy-label');
-    if (!copyBtn || !copyLabel) return;
+    var phoneToCopy = (window.SITE_CONFIG && window.SITE_CONFIG.phone) || '';
+    if (!copyBtn || !copyLabel || !phoneToCopy) return;
     var resetTimer = null;
     copyBtn.addEventListener('click', async function () {
       var copied = false;
       if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
         try {
-          await navigator.clipboard.writeText(contactPhoneDisplay);
+          await navigator.clipboard.writeText(phoneToCopy);
           copied = true;
         } catch (_) {}
       }
       if (!copied) {
         try {
           var ta = document.createElement('textarea');
-          ta.value = contactPhoneDisplay;
+          ta.value = phoneToCopy;
           ta.setAttribute('readonly', '');
           ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
           document.body.appendChild(ta);
@@ -164,42 +469,51 @@
       }
       if (copied) {
         copyBtn.classList.add('is-copied');
-        copyLabel.textContent = 'පිටපත් කරන ලදී!';
+        copyLabel.textContent = 'Copied!';
         clearTimeout(resetTimer);
         resetTimer = setTimeout(function () {
           copyBtn.classList.remove('is-copied');
-          copyLabel.textContent = 'පිටපත් කරන්න';
+          copyLabel.textContent = 'Copy Number';
         }, 2000);
       }
     });
   }
 
   function openContactNumberModal() {
+    var cfg = window.SITE_CONFIG || {};
+    var phone = String(cfg.phone || '').trim();
+    var waUrl = String(cfg.whatsappUrl || '').trim();
+    if (!phone) {
+      openModal(
+        'Contact & Portal Access',
+        '<div class="contact-number-card">' +
+          '<p class="contact-number-label">' + escHtml(SITE_CONFIG.teacherName) + '</p>' +
+          '<p style="margin:0;color:var(--muted);font-size:0.9rem;">Sign in to the Student Portal or browse active teachers on PaperFlow.</p>' +
+          '<div class="contact-number-actions">' +
+            '<a href="' + escHtml(SITE_CONFIG.links.signIn) + '" class="contact-action-btn contact-action-btn--call">Open Student Portal</a>' +
+          '</div>' +
+        '</div>'
+      );
+      return;
+    }
+
+    var tel = phone.replace(/\s+/g, '');
     openModal(
-      'සම්බන්ධ වන්න',
+      'Contact Details',
       '<div class="contact-number-card">' +
-        '<p class="contact-number-label">' + escHtml(SITE_CONFIG.teacherName) + ' — පන්ති විමසීම් අංකය</p>' +
-        '<a href="tel:' + escHtml(contactPhoneTel) + '" class="contact-number-value" aria-label="දුරකථන අංකය ' + escHtml(contactPhoneDisplay) + '">' + escHtml(contactPhoneDisplay) + '</a>' +
+        '<p class="contact-number-label">' + escHtml(SITE_CONFIG.teacherName) + ' — Class Inquiries</p>' +
+        '<a href="tel:' + escHtml(tel) + '" class="contact-number-value">' + escHtml(phone) + '</a>' +
         '<div class="contact-number-actions">' +
-          '<a href="tel:' + escHtml(contactPhoneTel) + '" class="contact-action-btn contact-action-btn--call">' +
-            '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>' +
-            '<span>අමතන්න</span>' +
-          '</a>' +
-          '<a href="' + escHtml(contactWhatsAppHref) + '" target="_blank" rel="noopener noreferrer" class="contact-action-btn contact-action-btn--wa">' +
-            '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.06 0C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.6 5.95L0 24l6.32-1.66a11.87 11.87 0 0 0 5.74 1.46h.01c6.55 0 11.9-5.34 11.9-11.9 0-3.18-1.24-6.17-3.45-8.42zM12.07 21.78h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.75.98 1-3.65-.24-.37a9.86 9.86 0 0 1-1.51-5.25c0-5.45 4.44-9.89 9.9-9.89 2.64 0 5.12 1.03 6.99 2.9a9.83 9.83 0 0 1 2.9 7c0 5.45-4.44 9.87-9.89 9.87zm5.42-7.4c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.48-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.08-.8.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.21 5.09 4.5.71.31 1.27.49 1.7.63.71.23 1.36.2 1.87.12.57-.09 1.76-.72 2.01-1.41.25-.7.25-1.29.17-1.42-.07-.12-.27-.2-.57-.35z"/></svg>' +
-            '<span>WhatsApp</span>' +
-          '</a>' +
-          '<button type="button" id="contact-copy-btn" class="contact-action-btn contact-action-btn--copy">' +
-            '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>' +
-            '<span id="contact-copy-label">පිටපත් කරන්න</span>' +
-          '</button>' +
+          '<a href="tel:' + escHtml(tel) + '" class="contact-action-btn contact-action-btn--call"><span>Call</span></a>' +
+          (waUrl
+            ? '<a href="' + escHtml(waUrl) + '" target="_blank" rel="noopener noreferrer" class="contact-action-btn contact-action-btn--wa"><span>WhatsApp</span></a>'
+            : '') +
+          '<button type="button" id="contact-copy-btn" class="contact-action-btn contact-action-btn--copy"><span id="contact-copy-label">Copy Number</span></button>' +
         '</div>' +
       '</div>'
     );
   }
 
-  // Portal Navigation Helper: navigates directly to ./portal/index.html when present,
-  // or shows a helpful status modal if running standalone without the portal directory.
   async function navigateToPortal(url, fallbackTitle, fallbackDescription) {
     var baseUrl = url.split('?')[0].split('#')[0];
     try {
@@ -208,52 +522,32 @@
         window.location.href = url;
         return;
       }
-    } catch (err) {
-      // Proceed to fallback modal if portal folder is not mounted in current environment
-    }
+    } catch (_) {}
 
     openModal(
       fallbackTitle,
-      '<p>' + fallbackDescription + '</p>' +
-      '<p>ශිෂ්‍ය ද්වාරය (<code>' + baseUrl + '</code>) සම්බන්ධ වූ විට පිවිසුම, මාර්ගගත විභාග සහ පන්ති මොඩියුල සෘජුවම විවෘත වේ.</p>'
+      '<p>' + escHtml(fallbackDescription) + '</p>' +
+      '<p>Portal route: <code>' + escHtml(baseUrl) + '</code></p>'
     );
   }
 
-  // Wire Portal Links (Sign In, Class Modules, Online Exams, Student Portal)
   document.querySelectorAll('[data-portal-action]').forEach(function (el) {
     el.addEventListener('click', function (e) {
       e.preventDefault();
       closeMobileMenu();
       var action = el.getAttribute('data-portal-action');
       if (action === 'signin') {
-        navigateToPortal(
-          SITE_CONFIG.links.signIn,
-          'ශිෂ්‍ය ද්වාරයට පිවිසීම',
-          'ඔබගේ ශිෂ්‍ය ගිණුම, පටිගත කළ පාඩම් සහ මාර්ගගත විභාග වෙත පිවිසෙන්න.'
-        );
+        navigateToPortal(SITE_CONFIG.links.signIn, 'Student Portal Sign In', 'Sign in to access your classes and online exams.');
       } else if (action === 'modules') {
-        navigateToPortal(
-          SITE_CONFIG.links.classModules,
-          'පන්ති මොඩියුල',
-          'සිංහල සිද්ධාන්ත පටිගත කළ පාඩම්, සජීවී පන්ති සහ සටහන් වෙත පිවිසෙන්න.'
-        );
+        navigateToPortal(SITE_CONFIG.links.classModules, 'Class Modules', 'Open recorded lessons, study guides, and live classes.');
       } else if (action === 'exams') {
-        navigateToPortal(
-          SITE_CONFIG.links.onlineExams,
-          'මාර්ගගත විභාග',
-          'කාල සීමාවට යටත් බහුවරණ හා ව්‍යුහගත ප්‍රශ්න පත්‍ර සඳහා පෙනී සිටින්න.'
-        );
+        navigateToPortal(SITE_CONFIG.links.onlineExams, 'Online Exams', 'Attempt timed online MCQs and PDF question papers.');
       } else if (action === 'portal') {
-        navigateToPortal(
-          SITE_CONFIG.links.studentPortal,
-          'ශිෂ්‍ය ද්වාරය',
-          'ඔබේ විභාග ලකුණු, පැමිණීම සහ බාගත කළ හැකි සටහන් බලන්න.'
-        );
+        navigateToPortal(SITE_CONFIG.links.studentPortal, 'Student Portal', 'View exam marks, progress, and downloadable notes.');
       }
     });
   });
 
-  // Wire Enrol Now, About, and Contact Triggers
   document.querySelectorAll('[data-link="enrol"]').forEach(function (el) {
     el.addEventListener('click', function (e) {
       var href = SITE_CONFIG.links.enrol;
@@ -271,14 +565,7 @@
       if (aboutSection) {
         e.preventDefault();
         aboutSection.scrollIntoView({ behavior: 'smooth' });
-        return;
       }
-      e.preventDefault();
-      openModal(
-        SITE_CONFIG.teacherName + ' පිළිබඳව',
-        '<p><strong>' + SITE_CONFIG.teacherName + '</strong> (' + SITE_CONFIG.qualification + ') — විෂය නිර්දේශය පැහැදිලිව හා ක්‍රමවත්ව ආවරණය කරමින් සිසුන් ඉහළ ප්‍රතිඵල කරා මෙහෙයවයි.</p>' +
-        '<p>පන්ති මොඩියුල, කාල සීමා මාර්ගගත ප්‍රශ්න පත්‍ර සහ අඛණ්ඩ ප්‍රගති නිරීක්ෂණය ශිෂ්‍ය ද්වාරය තුළින් ලබාගත හැකිය.</p>'
-      );
     });
   });
 
@@ -290,5 +577,5 @@
     });
   });
 
-  applyConfig();
+  initPaperFlowTenant();
 })();
